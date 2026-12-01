@@ -11,6 +11,24 @@ import ProjectModal from './ProjectModal';
 import RagJourney from './journey/RagJourney';
 import projectsData, { type Project } from '../data/projectsData';
 
+const PROJECT_FILTERS = [
+    { id: 'all', label: 'All' },
+    { id: 'ai', label: 'AI & Agents' },
+    { id: 'web', label: 'Web & Platforms' },
+    { id: 'rpa', label: 'RPA & Automation' },
+] as const;
+
+type FilterId = typeof PROJECT_FILTERS[number]['id'];
+
+const matchesFilter = (project: Project, filter: FilterId): boolean => {
+    if (filter === 'all') return true;
+    const cat = project.category.toLowerCase();
+    if (filter === 'ai') return cat.includes('ai') || cat.includes('agent') || cat.includes('data');
+    if (filter === 'web') return cat.includes('web') || cat.includes('booking') || cat.includes('corporate');
+    if (filter === 'rpa') return cat.includes('rpa') || cat.includes('automation');
+    return true;
+};
+
 /**
  * Selected Work.
  *
@@ -21,6 +39,8 @@ import projectsData, { type Project } from '../data/projectsData';
  */
 const Projects = () => {
     const [selected, setSelected] = useState<Project | null>(null);
+    const [activeFilter, setActiveFilter] = useState<FilterId>('all');
+    const filteredProjects = projectsData.filter(p => matchesFilter(p, activeFilter));
     const isMobile = useIsMobile();
     const showJourney = !isMobile && !prefersReducedMotion();
     const [ref, inView] = useInView({ threshold: 0.05 });
@@ -61,13 +81,33 @@ const Projects = () => {
 
             {/* All projects */}
             <div id="projects-grid" className="max-w-7xl mx-auto px-6 pb-24 md:pb-32 scroll-mt-24">
-                {showJourney && (
-                    <h3 className="mb-8 font-mono text-xs uppercase tracking-[0.3em] text-gray-500">
-                        All {projectsData.length} projects
-                    </h3>
-                )}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                    {showJourney ? (
+                        <h3 className="font-mono text-xs uppercase tracking-[0.3em] text-gray-500">
+                            Showing {filteredProjects.length} of {projectsData.length} projects
+                        </h3>
+                    ) : (
+                        <span />
+                    )}
+                    <div className="flex flex-wrap gap-2">
+                        {PROJECT_FILTERS.map((filter) => (
+                            <button
+                                key={filter.id}
+                                type="button"
+                                onClick={() => setActiveFilter(filter.id)}
+                                className={`px-3.5 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-wider border transition-colors cursor-pointer ${
+                                    activeFilter === filter.id
+                                        ? 'bg-white text-black border-white font-bold'
+                                        : 'bg-white/[0.03] text-gray-400 border-white/10 hover:text-white hover:border-white/30'
+                                }`}
+                            >
+                                {filter.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
-                    {projectsData.map((project, i) => (
+                    {filteredProjects.map((project, i) => (
                         <li key={project.id}>
                             <button
                                 type="button"
