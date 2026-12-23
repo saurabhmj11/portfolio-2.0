@@ -161,7 +161,11 @@ export function createCareerShip(size: number, color: string): CareerShip {
             renderer.render(scene, camera);
         },
         setAccent: c => { accentTarget.set(c); },
-        resize: s => { renderer.setSize(s, s); },
+        resize: s => {
+            // The window may have moved to a screen with another density.
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(s, s);
+        },
         render: (pose, seconds) => {
             time += seconds;
             accent.lerp(accentTarget, 1 - Math.exp(-5 * seconds));

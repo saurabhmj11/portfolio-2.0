@@ -272,6 +272,16 @@ a, button, [role="button"] {
   will-change: opacity, transform;
 }
 
+/* While the launch is breaking the headline up, its idle float and gradient hold still. */
+.hero-launching * {
+  animation-play-state: paused !important;
+}
+
+@media print {
+  .hero-launch { display: none; }
+  .hero-launching * { visibility: visible !important; }
+}
+
 /* Ensure the hero section itself is always visible (prevents total blackout) */
 #home {
   opacity: 1 !important;

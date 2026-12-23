@@ -9,6 +9,7 @@ import TextReveal from './TextReveal';
 import Magnetic from './Magnetic';
 import { ArrowDown, Github, FileText } from 'lucide-react';
 import HackerText from './HackerText';
+import HeroLaunch from './HeroLaunch';
 import useIsMobile from '../hooks/useIsMobile';
 import { prefersReducedMotion, useIdleReady } from '../hooks/useIdleReady';
 import { scrollToSection } from '../utils/scrollToSection';
@@ -24,6 +25,8 @@ const Hero = () => {
     // only once the page is interactive so they never delay first paint.
     const idle = useIdleReady();
     const containerRef = useRef<HTMLElement>(null);
+    const contentRef = useRef<HTMLDivElement>(null);
+    const headlineRef = useRef<HTMLDivElement>(null);
     const { scrollYProgress } = useScroll({
         target: containerRef,
         offset: ["start start", "end start"]
@@ -160,8 +163,12 @@ const Hero = () => {
                 <div className="absolute inset-0 z-[1] mobile-mesh-bg pointer-events-none" />
             )}
 
+            {/* Scroll: a spaceship launches and blasts the headline apart */}
+            <HeroLaunch hero={containerRef} content={contentRef} headline={headlineRef} ready={introDone} idle={idle} />
+
             {/* Main Content — always on top of 3D canvas, with isolation so blend modes don't bleed */}
             <motion.div
+                ref={contentRef}
                 style={{ y, opacity, isolation: 'isolate' } as MotionStyle}
                 className="relative z-40 pointer-events-none flex flex-col items-center text-center w-full px-2 md:px-0 max-w-[90vw] my-auto"
             >
@@ -184,7 +191,7 @@ const Hero = () => {
                 <h1 className="sr-only">Saurabh Lokhande — Generative AI Engineer &amp; Software Developer</h1>
 
                 {/* Extraordinary Typography Block */}
-                <div aria-hidden="true" className="flex flex-col w-full max-w-7xl mx-auto leading-[0.85] font-display font-bold tracking-tighter uppercase cursor-default relative text-white px-0 lg:px-12">
+                <div ref={headlineRef} aria-hidden="true" className="flex flex-col w-full max-w-7xl mx-auto leading-[0.85] font-display font-bold tracking-tighter uppercase cursor-default relative text-white px-0 lg:px-12">
 
                     {/* Row 1: I'm a Generative AI */}
                     <div className="flex flex-col items-center md:items-start relative z-10 w-full md:pl-[10%] mb-4 md:-mb-6 animate-float">
