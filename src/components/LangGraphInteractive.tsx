@@ -4,6 +4,7 @@ import { Brain, Database, Globe, CheckCircle, MessageSquare, Terminal as Termina
 import useIsMobile from '../hooks/useIsMobile';
 import ScrollReveal from './ScrollReveal';
 import ScrambleText from './ScrambleText';
+import GraphPackets from './GraphPackets';
 
 type NodeId = 'input' | 'planner' | 'searcher' | 'analyser' | 'reviewer' | 'output';
 
@@ -34,6 +35,39 @@ const EDGES = [
     { from: 'reviewer', to: 'planner', dash: true, highlight: 'feedback' }, // Self-correction
     { from: 'reviewer', to: 'output' },
 ];
+
+// Calculate path for SVG
+const getPath = (fromNode: AgentNode, toNode: AgentNode, offset = 0) => {
+    const dx = toNode.x - fromNode.x;
+
+    // Add curve for feedback loop visually
+    if (offset) {
+        return `M ${fromNode.x + 30} ${fromNode.y - 15} Q ${fromNode.x + dx / 2} ${fromNode.y - offset} ${toNode.x} ${toNode.y - 15}`;
+    }
+
+    return `M ${fromNode.x + 30} ${fromNode.y} C ${fromNode.x + dx / 2 + 30} ${fromNode.y}, ${fromNode.x + dx / 2 - 30} ${toNode.y}, ${toNode.x - 30} ${toNode.y}`;
+};
+
+// What each hop hands to the next agent, shown on the travelling packets.
+const PAYLOADS: Record<string, string> = {
+    'input-planner': 'goal',
+    'planner-searcher': 'web task',
+    'planner-analyser': 'data task',
+    'searcher-reviewer': 'web context',
+    'analyser-reviewer': 'documents',
+    'reviewer-planner': 're-plan',
+    'reviewer-output': 'answer',
+};
+
+const PACKET_EDGES = EDGES.map(edge => {
+    const id = `${edge.from}-${edge.to}`;
+    return {
+        id,
+        d: getPath(NODES.find(n => n.id === edge.from)!, NODES.find(n => n.id === edge.to)!, edge.dash ? 150 : 0),
+        payload: PAYLOADS[id],
+        feedback: edge.dash,
+    };
+});
 
 const LangGraphInteractive = () => {
     const isMobile = useIsMobile();
@@ -96,18 +130,6 @@ const LangGraphInteractive = () => {
         await delay(1500);
 
         setIsRunning(false);
-    };
-
-    // Calculate path for SVG
-    const getPath = (fromNode: AgentNode, toNode: AgentNode, offset = 0) => {
-        const dx = toNode.x - fromNode.x;
-
-        // Add curve for feedback loop visually
-        if (offset) {
-            return `M ${fromNode.x + 30} ${fromNode.y - 15} Q ${fromNode.x + dx / 2} ${fromNode.y - offset} ${toNode.x} ${toNode.y - 15}`;
-        }
-
-        return `M ${fromNode.x + 30} ${fromNode.y} C ${fromNode.x + dx / 2 + 30} ${fromNode.y}, ${fromNode.x + dx / 2 - 30} ${toNode.y}, ${toNode.x - 30} ${toNode.y}`;
     };
 
     if (isMobile) {
@@ -241,6 +263,8 @@ const LangGraphInteractive = () => {
                                     />
                                 ) : null;
                             })}
+
+                            <GraphPackets edges={PACKET_EDGES} activeEdges={activeEdges} />
                         </svg>
 
                         {/* Nodes */}

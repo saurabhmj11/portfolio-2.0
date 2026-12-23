@@ -4,6 +4,7 @@ import { ArrowUpRight, PlayCircle } from 'lucide-react';
 import { useAudioDirector } from '../context/AudioContext';
 import useIsMobile from '../hooks/useIsMobile';
 import { prefersReducedMotion } from '../hooks/useIdleReady';
+import { useCardFlight } from '../hooks/useCardFlight';
 import ScrollReveal from './ScrollReveal';
 import ScrambleText from './ScrambleText';
 import OptimizedImage from './OptimizedImage';
@@ -30,11 +31,25 @@ const Projects = () => {
         if (inView) playSectionChime('projects');
     }, [inView, playSectionChime]);
 
+    // The card's image flies into the pop-up and back (see useCardFlight).
+    const { prepare, open: startFlight, imageReady, prepareReturn } = useCardFlight();
+    const [fromCard, setFromCard] = useState(false);
+
+    // Opened from the 3D journey: no card to fly from, so the pop-up animates in as usual.
     const openById = useCallback((id: string) => {
         const p = projectsData.find(x => x.id === id);
-        if (p) setSelected(p);
+        if (p) { setFromCard(false); setSelected(p); }
     }, []);
-    const close = useCallback(() => setSelected(null), []);
+    const openFromCard = (project: Project) => {
+        setFromCard(prepare(project.id));
+        setSelected(project);
+    };
+    const close = useCallback(() => {
+        const flyBack = prepareReturn();
+        setSelected(null);
+        // Next frame: the scroll lock is off again, so the card is measured where it will be.
+        if (flyBack) requestAnimationFrame(flyBack);
+    }, [prepareReturn]);
 
     return (
         <section ref={ref} id="projects" className="relative z-10 w-full bg-background">
@@ -71,10 +86,10 @@ const Projects = () => {
                         <li key={project.id}>
                             <button
                                 type="button"
-                                onClick={() => setSelected(project)}
+                                onClick={() => openFromCard(project)}
                                 className="group w-full h-full text-left rounded-3xl overflow-hidden border border-white/10 bg-white/[0.03] hover:border-cyan-400/40 hover:bg-white/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 transition-colors duration-300 flex flex-col"
                             >
-                                <div className="relative h-48 overflow-hidden">
+                                <div data-card-media={project.id} className="relative h-48 overflow-hidden">
                                     <OptimizedImage
                                         src={project.image}
                                         alt=""
@@ -127,7 +142,13 @@ const Projects = () => {
                 </ul>
             </div>
 
-            <ProjectModal project={selected} onClose={close} />
+            <ProjectModal
+                project={selected}
+                onClose={close}
+                fromCard={fromCard}
+                onOpened={startFlight}
+                onImageReady={imageReady}
+            />
         </section>
     );
 };

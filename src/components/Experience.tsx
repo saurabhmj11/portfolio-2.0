@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { motion, useInView, animate, AnimationPlaybackControls } from 'framer-motion';
+import CareerWire from './CareerWire';
 
 // ─── Data ──────────────────────────────────────────────────────────────────────
 const ROLES = [
@@ -68,6 +69,8 @@ const ROLES = [
     path: '~/career/01-data-ingestion',
   },
 ];
+
+const ACCENTS = ROLES.map(r => r.accent);
 
 // ─── Live Uptime ───────────────────────────────────────────────────────────────
 const Uptime = ({ start, accent }: { start: Date; accent: string }) => {
@@ -200,6 +203,7 @@ const ProcessCard = ({ role, index }: { role: typeof ROLES[0]; index: number }) 
   return (
     <motion.div
       ref={ref}
+      data-career-card
       initial={{ opacity: 0, y: 40 }}
       animate={isInView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: index * 0.08 }}
@@ -454,12 +458,15 @@ const Experience = () => (
     <div className="relative z-10 max-w-5xl mx-auto px-6 md:px-12">
       <ShellHeader />
 
-      {ROLES.map((role, i) => (
-        <React.Fragment key={role.pid}>
-          <ProcessCard role={role} index={i} />
-          {i < ROLES.length - 1 && <Sep accent={ROLES[i + 1].accent} />}
-        </React.Fragment>
-      ))}
+      <div className="relative">
+        <CareerWire accents={ACCENTS} />
+        {ROLES.map((role, i) => (
+          <React.Fragment key={role.pid}>
+            <ProcessCard role={role} index={i} />
+            {i < ROLES.length - 1 && <Sep accent={ROLES[i + 1].accent} />}
+          </React.Fragment>
+        ))}
+      </div>
 
       {/* EOF */}
       <motion.div
