@@ -1,9 +1,13 @@
 import { useState, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import ScrambleText from './ScrambleText';
 
 import postsData from '../data/posts.json';
+import SpaceLayer, { Asteroids, Comet } from './space/SpaceLayer';
+
+const MotionLink = motion.create(Link);
 
 interface PostData {
     status: string;
@@ -35,6 +39,10 @@ const Blog = () => {
 
     return (
         <section id="insights" className="bg-[#020202] text-white relative z-10 overflow-hidden">
+            <SpaceLayer seed={8}>
+                <Comet className="right-[4%] top-24 md:top-28" />
+                <Asteroids seed={8} />
+            </SpaceLayer>
 
             {/* Top border accent */}
             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
@@ -49,9 +57,9 @@ const Blog = () => {
                         initial={{ opacity: 0, x: -10 }}
                         animate={inView ? { opacity: 1, x: 0 } : {}}
                         transition={{ duration: 0.5 }}
-                        className="font-mono text-xs text-white/65 uppercase tracking-[0.5em] mb-8"
+                        className="font-mono text-[11px] md:text-xs text-white/65 uppercase tracking-[0.3em] mb-8"
                     >
-                        // Thought Leadership
+                        // Writing
                     </motion.p>
 
                     {/* Full-bleed oversized title */}
@@ -78,15 +86,15 @@ const Blog = () => {
                         className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 border-t border-white/10 pt-6 mt-8 pb-16"
                     >
                         <p className="text-white/35 text-base md:text-lg font-light max-w-lg leading-relaxed">
-                            Notes on building AI systems — architecture trade-offs, production insights, and failure postmortems.
+                            Notes on building AI systems — architecture trade-offs, production lessons, and what went wrong.
                         </p>
-                        <a
-                            href="/blog"
+                        <Link
+                            to="/blog"
                             className="self-start md:self-auto inline-flex items-center gap-2 border border-white/15 px-6 py-3 font-mono text-xs text-white/50 hover:text-white hover:border-white/40 uppercase tracking-widest transition-all group"
                         >
                             <ScrambleText text="All Articles" />
                             <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                        </a>
+                        </Link>
                     </motion.div>
                 </div>
 
@@ -95,8 +103,8 @@ const Blog = () => {
 
                     {/* Hero card - spans 7 cols */}
                     {posts[0] && (
-                        <motion.a
-                            href={posts[0].link}
+                        <MotionLink
+                            to={posts[0].link}
                             initial={{ opacity: 0, y: 40 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
@@ -140,15 +148,15 @@ const Blog = () => {
                                 animate={{ opacity: hoveredIndex === 0 ? 1 : 0 }}
                                 transition={{ duration: 0.4 }}
                             />
-                        </motion.a>
+                        </MotionLink>
                     )}
 
                     {/* Two stacked side cards - spans 5 cols */}
                     <div className="md:col-span-5 flex flex-col gap-4">
                         {posts.slice(1).map((post, i) => (
-                            <motion.a
+                            <MotionLink
                                 key={post.link}
-                                href={post.link}
+                                to={post.link}
                                 initial={{ opacity: 0, y: 40 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
@@ -186,7 +194,7 @@ const Blog = () => {
                                     animate={{ opacity: hoveredIndex === i + 1 ? 1 : 0 }}
                                     transition={{ duration: 0.3 }}
                                 />
-                            </motion.a>
+                            </MotionLink>
                         ))}
                     </div>
                 </div>

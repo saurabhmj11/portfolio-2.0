@@ -67,12 +67,19 @@ const ScrambleText: React.FC<ScrambleTextProps> = ({ text, className = "", delay
     return (
         <motion.span
             ref={ref}
-            className={`inline-block ${className}`}
+            className={`inline-grid ${className}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.1, delay }}
         >
-            {displayText || text.replace(/[^ \n]/g, '_')} {/* Initial placeholder */}
+            {/* Invisible copy of the final text locks the width so the
+                scrambling glyphs never shift the surrounding layout. Both
+                layers share one grid cell and stay in flow, so gradient
+                (bg-clip-text) headings still paint the visible text. */}
+            <span aria-hidden="true" className="invisible col-start-1 row-start-1">{text}</span>
+            <span className="col-start-1 row-start-1 w-0 min-w-full whitespace-nowrap">
+                {displayText || text.replace(/[^ \n]/g, '_')} {/* Initial placeholder */}
+            </span>
         </motion.span>
     );
 };

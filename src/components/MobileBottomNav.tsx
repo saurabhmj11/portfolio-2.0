@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Home, Briefcase, Zap, User, Mail } from 'lucide-react';
-import { scrollToSection } from '../utils/scrollToSection';
+import { scrollToSection, MOUNT_ALL_SECTIONS_EVENT } from '../utils/scrollToSection';
 
 // ---------------------------------------------------------------------------
 // Types & Constants
@@ -48,28 +48,42 @@ const MobileBottomNav: React.FC = () => {
   const ticking      = useRef(false);
 
   // ── Active section detection ─────────────────────────────────────────────
+  // One observer on a band across the middle of the viewport, so a section of
+  // any height becomes active while it crosses the centre line. Sections mount
+  // progressively (and per route), so watch the DOM and observe late arrivals.
   useEffect(() => {
-    const observers: IntersectionObserver[] = [];
+    const observed = new Set<Element>();
 
-    NAV_ITEMS.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveId(entry.target.id);
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px', threshold: 0 },
+    );
 
-      const obs = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
-            setActiveId(id);
-          }
-        },
-        { threshold: [0.4] },
-      );
+    const observeSections = () => {
+      NAV_ITEMS.forEach(({ id }) => {
+        const el = document.getElementById(id);
+        if (el && !observed.has(el)) {
+          observed.add(el);
+          io.observe(el);
+        }
+      });
+    };
 
-      obs.observe(el);
-      observers.push(obs);
-    });
+    observeSections();
+    const mo = new MutationObserver(observeSections);
+    mo.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener(MOUNT_ALL_SECTIONS_EVENT, observeSections);
 
-    return () => observers.forEach((o) => o.disconnect());
-  }, []);
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+      window.removeEventListener(MOUNT_ALL_SECTIONS_EVENT, observeSections);
+    };
+  }, [location.pathname]);
 
   // ── Auto-hide on scroll down ──────────────────────────────────────────────
   useEffect(() => {
@@ -166,7 +180,7 @@ const MobileBottomNav: React.FC = () => {
                   <span
                     className="relative z-10 transition-all duration-300"
                     style={{
-                      color:     isActive ? '#ffffff' : 'rgba(255,255,255,0.3)',
+                      color:     isActive ? '#ffffff' : 'rgba(255,255,255,0.6)',
                       transform: isActive ? 'scale(1.1)' : 'scale(1)',
                     }}
                   >
@@ -177,7 +191,7 @@ const MobileBottomNav: React.FC = () => {
                   <span
                     className="relative z-10 text-[10px] font-mono uppercase tracking-widest mt-0.5 transition-all duration-300"
                     style={{
-                      color:         isActive ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.2)',
+                      color:         isActive ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.5)',
                       letterSpacing: '0.08em',
                     }}
                   >

@@ -15,9 +15,10 @@ export interface ParsedMetric {
  *   "<500ms"     → '<' · 500 · 'ms'
  *   "1,200+"     → '' · 1200 · '+' (grouped)
  *   "Yes"        → null
+ *   "G1ANT"      → null (a name with a digit in it, not a number)
  */
 export function parseMetric(raw: string): ParsedMetric | null {
-    const m = raw.match(/^([^\d]*?)(\d[\d,]*(?:\.\d+)?)(.*)$/);
+    const m = raw.match(/^([^\da-z]*?)(\d[\d,]*(?:\.\d+)?)(.*)$/i);
     if (!m) return null;
     const num = m[2];
     return {

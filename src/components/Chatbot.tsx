@@ -30,6 +30,25 @@ const Chatbot: React.FC<ChatbotProps> = ({ isOpen, setIsOpen }) => {
     const [mode, setMode] = useState<'unknown' | 'online' | 'offline'>('unknown');
     const [waking, setWaking] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    // Focus the input when the panel opens (skipped on touch so the keyboard
+    // doesn't pop up), and close the panel on Escape.
+    useEffect(() => {
+        if (!isOpen) return;
+        let timer: number | undefined;
+        if (!window.matchMedia('(pointer: coarse)').matches) {
+            timer = window.setTimeout(() => inputRef.current?.focus(), 50);
+        }
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setIsOpen(false);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => {
+            window.clearTimeout(timer);
+            window.removeEventListener('keydown', onKeyDown);
+        };
+    }, [isOpen, setIsOpen]);
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -107,7 +126,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ isOpen, setIsOpen }) => {
     };
 
     return (
-        <div className="fixed bottom-24 left-0 right-0 md:bottom-8 md:left-auto md:right-8 z-50 flex flex-col items-center md:items-end pointer-events-none">
+        <div className="fixed bottom-[calc(144px+env(safe-area-inset-bottom))] left-0 right-0 md:bottom-8 md:left-auto md:right-8 z-50 flex flex-col items-center md:items-end pointer-events-none">
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
@@ -132,6 +151,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ isOpen, setIsOpen }) => {
                             </div>
                             <button
                                 onClick={() => setIsOpen(false)}
+                                aria-label="Close chat"
                                 className="text-gray-400 hover:text-white transition-colors"
                             >
                                 <X size={18} />
@@ -139,7 +159,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ isOpen, setIsOpen }) => {
                         </div>
 
                         {/* Messages */}
-                        <div className="h-[300px] overflow-y-auto p-4 space-y-4">
+                        <div className="h-[300px] overflow-y-auto p-4 space-y-4" data-lenis-prevent>
                             {messages.map((msg) => (
                                 <div
                                     key={msg.id}
@@ -183,11 +203,12 @@ const Chatbot: React.FC<ChatbotProps> = ({ isOpen, setIsOpen }) => {
                                 className="flex gap-2"
                             >
                                 <input
+                                    ref={inputRef}
                                     type="text"
                                     value={input}
                                     onChange={(e) => setInput(e.target.value)}
                                     placeholder="Ask something..."
-                                    className="flex-1 bg-white/5 border border-white/10 rounded-full px-4 py-2 text-sm text-white focus:outline-none focus:border-white/30 placeholder-gray-500"
+                                    className="flex-1 bg-white/5 border border-white/10 rounded-full px-4 py-2 text-base md:text-sm text-white focus:outline-none focus:border-white/30 placeholder-gray-500"
                                 />
                                 <button
                                     type="submit"
@@ -204,7 +225,7 @@ const Chatbot: React.FC<ChatbotProps> = ({ isOpen, setIsOpen }) => {
             </AnimatePresence>
 
             <Magnetic>
-                <div className="relative pointer-events-auto group mt-4 md:mt-0">
+                <div className="relative hidden md:block pointer-events-auto group mt-4 md:mt-0">
                     {/* Live Agent Pulsing Aura */}
                     {!isOpen && (
                         <>

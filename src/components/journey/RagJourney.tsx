@@ -148,7 +148,7 @@ const RagJourney = ({ onSelect }: RagJourneyProps) => {
 
                         <Caption show={stage === 2} step="03" title="Generate a grounded answer">
                             <p className="font-display text-2xl xl:text-3xl text-white leading-snug">
-                                Top {retrieved.length} of {space.projects.length} shipped projects by cosine score, led by Doc AI. Open one to check the evidence.
+                                Top {retrieved.length} of {space.projects.length} linked projects by cosine score, led by Doc AI. Open one to check the evidence.
                             </p>
                             <div className="mt-5 flex flex-wrap gap-2">
                                 {retrieved.map(p => (
@@ -186,7 +186,7 @@ const RagJourney = ({ onSelect }: RagJourneyProps) => {
                 </div>
 
                 <p className={`absolute top-24 right-8 lg:right-16 max-w-[18rem] text-right font-mono text-[11px] leading-relaxed text-white/65 transition-opacity duration-700 ${stage < 0 ? 'opacity-0' : 'opacity-100'}`}>
-                    Live math, not a mock-up: hashed TF-IDF embeddings of each project's write-up, real cosine scores for a sample question, seeded projection to 3D. Concept projects are excluded.
+                    Live math, not a mock-up: hashed TF-IDF embeddings of each project's write-up, real cosine scores for a sample question, seeded projection to 3D. Only projects with a public link are searched.
                 </p>
             </motion.div>
         </div>

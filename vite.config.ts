@@ -24,6 +24,8 @@ export default defineConfig({
         ]
       },
       workbox: {
+        // public/plugins/ is a dev-only tool; don't precache it for visitors.
+        globIgnores: ['**/plugins/**'],
         navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/],
         // Cache Google Fonts
         runtimeCaching: [
@@ -70,7 +72,7 @@ export default defineConfig({
         // Path-based chunking: only code that physically lives in a package
         // goes into its vendor chunk. (The object form also pulled shared
         // helpers into vendor-three, which forced the 200 KB three.js chunk
-        // to be preloaded on every page — even on mobile, which never renders 3D.)
+        // to be preloaded on every page — even on phones, which only need it near Work History.)
         manualChunks(id: string) {
           // Tiny helpers shared across every chunk (Vite preload, CJS interop, Babel runtime)
           // must live in an always-loaded chunk, or Rollup co-locates them with

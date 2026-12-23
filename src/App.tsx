@@ -54,7 +54,13 @@ function App() {
    * Uses the shared scrollToSection utility so lazy-loaded sections are
    * retried up to 15 × 100 ms before giving up.
    */
+  const prevPathname = React.useRef<string | null>(null);
   React.useEffect(() => {
+    const pathChanged = prevPathname.current !== location.pathname;
+    prevPathname.current = location.pathname;
+    // New page: PageTransition scrolls on mount, while its curtain still
+    // covers the screen, so the old page never visibly jumps.
+    if (pathChanged) return;
     if (location.hash === '#main-content') return; // skip link: native focus jump
     if (location.hash) {
       scrollToSection(location.hash);

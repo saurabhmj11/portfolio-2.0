@@ -16,7 +16,7 @@ const AudioVisualizer = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 2 }}
                 onClick={toggleMute}
-                className="fixed top-24 right-4 z-[100] bg-black/50 backdrop-blur-md border border-white/10 p-3 rounded-full text-white/50 hover:text-white transition-colors"
+                className="md:hidden fixed top-24 right-4 z-[100] bg-black/50 backdrop-blur-md border border-white/10 p-3 rounded-full text-white/50 hover:text-white transition-colors"
                 type="button"
                 aria-pressed={!isMuted}
                 aria-label="AI Director audio"
@@ -66,7 +66,7 @@ const AudioVisualizer = () => {
                     AI Director
                 </span>
                 <span className={`text-xs font-bold leading-none mt-1 transition-colors ${isPlaying && !isMuted ? 'text-cyan-400' : 'text-gray-600'}`}>
-                    {isMuted ? 'MUTED' : (isPlaying ? 'SPEAKING' : 'STANDBY')}
+                    {isMuted ? 'MUTED' : (isPlaying ? 'SPEAKING' : 'READY')}
                 </span>
             </div>
 

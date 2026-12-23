@@ -7,6 +7,7 @@ import { useAudioDirector } from '../context/AudioContext';
 import ScrambleText from './ScrambleText';
 
 import useIsMobile from '../hooks/useIsMobile';
+import SpaceLayer, { Satellite } from './space/SpaceLayer';
 
 const ContactVortex3D = lazy(() => import('./ContactVortex3D'));
 
@@ -51,9 +52,29 @@ const MatrixRain = () => {
       }
     };
 
-    const interval = setInterval(draw, 55);
+    // Only run the rain while the canvas is on screen and the tab is visible.
+    let interval: ReturnType<typeof setInterval> | null = null;
+    let onScreen = false;
+    const sync = () => {
+      const shouldRun = onScreen && !document.hidden;
+      if (shouldRun && interval === null) {
+        interval = setInterval(draw, 55);
+      } else if (!shouldRun && interval !== null) {
+        clearInterval(interval);
+        interval = null;
+      }
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(canvas);
+    document.addEventListener('visibilitychange', sync);
+
     return () => {
-      clearInterval(interval);
+      if (interval !== null) clearInterval(interval);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
       window.removeEventListener('resize', resize);
     };
   }, []);
@@ -110,14 +131,10 @@ const useTypewriterPlaceholder = (phrases: string[], active: boolean) => {
 
 const TerminalSuccess = ({ onReset }: { onReset: () => void }) => {
   const lines = [
-    { delay: 0, text: '> DIRECTIVE RECEIVED...', color: 'text-gray-400' },
-    { delay: 0.6, text: `> ENCODING PAYLOAD [████████████] 100%`, color: 'text-blue-400' },
-    { delay: 1.2, text: '> ROUTING TO: saurabhmj11@gmail.com', color: 'text-gray-400' },
-    { delay: 1.8, text: '> PRIORITY: HIGH', color: 'text-yellow-400' },
-    { delay: 2.3, text: '> STATUS: TRANSMISSION COMPLETE ✓', color: 'text-green-400' },
-    { delay: 2.8, text: '> DISPATCHING CONFIRMATION RECEIPT...', color: 'text-blue-400' },
-    { delay: 3.3, text: '> RECEIPT SENT TO SENDER ✓', color: 'text-green-400' },
-    { delay: 3.8, text: '> RESPONSE ETA: < 24 HOURS', color: 'text-gray-500' },
+    { delay: 0, text: '> Sending your message...', color: 'text-gray-400' },
+    { delay: 0.6, text: '> To: saurabhmj11@gmail.com', color: 'text-gray-400' },
+    { delay: 1.2, text: '> Message sent ✓', color: 'text-green-400' },
+    { delay: 1.8, text: '> Thank you. I usually reply within 24 hours.', color: 'text-gray-300' },
   ];
 
   return (
@@ -133,7 +150,7 @@ const TerminalSuccess = ({ onReset }: { onReset: () => void }) => {
         <div className="w-3 h-3 rounded-full bg-red-500/70" />
         <div className="w-3 h-3 rounded-full bg-yellow-500/70" />
         <div className="w-3 h-3 rounded-full bg-green-500/70" />
-        <span className="ml-3 text-[10px] text-white/65 uppercase tracking-widest">transmission.log</span>
+        <span className="ml-3 text-[10px] text-white/65 uppercase tracking-widest">message sent</span>
       </div>
 
       <div className="space-y-2">
@@ -153,7 +170,7 @@ const TerminalSuccess = ({ onReset }: { onReset: () => void }) => {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 4.3 }}
+        transition={{ delay: 2.3 }}
         className="mt-10 flex items-center gap-3"
       >
         <span className="text-green-400 text-sm">▶</span>
@@ -161,7 +178,7 @@ const TerminalSuccess = ({ onReset }: { onReset: () => void }) => {
           onClick={onReset}
           className="font-mono text-xs text-white/65 hover:text-white uppercase tracking-widest transition-colors cursor-pointer"
         >
-          Initialize New Request
+          Send another message
         </button>
       </motion.div>
     </motion.div>
@@ -187,7 +204,7 @@ const TerminalField = ({
     onFocus,
     onBlur,
     placeholder: ph,
-    className: 'w-full px-0 py-3 border-b border-white/15 outline-none bg-transparent transition-colors placeholder:text-gray-500 placeholder:font-mono text-white focus:border-transparent text-sm',
+    className: 'w-full px-0 py-3 border-b border-white/15 outline-none bg-transparent transition-colors placeholder:text-gray-500 placeholder:font-mono text-white focus:border-transparent text-base md:text-sm',
   };
 
   return (
@@ -283,6 +300,9 @@ const Contact = () => {
 
   return (
     <section ref={ref} className="py-20 md:py-32 bg-black text-white relative z-10 overflow-hidden" id="contact">
+      <SpaceLayer seed={9}>
+        <Satellite className="bottom-10 md:bottom-12" />
+      </SpaceLayer>
 
       {/* Background atmosphere */}
       <div className="absolute top-0 left-0 w-full h-full opacity-20 pointer-events-none z-0">
@@ -290,7 +310,7 @@ const Contact = () => {
         <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-purple-600 rounded-full blur-[120px]" />
       </div>
 
-      <div className="container mx-auto px-4 md:px-8 relative z-20">
+      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16 lg:gap-24">
 
           {/* ── Left Column ── */}
@@ -304,15 +324,15 @@ const Contact = () => {
               </div>
             )}
             <div className="relative z-10">
-            <h2 className="text-[12px] uppercase tracking-widest mb-8 text-gray-500 font-mono">
-              <ScrambleText text="INITIALIZE CONNECTION" className="" />
+            <h2 className="text-[11px] md:text-xs uppercase tracking-[0.3em] mb-8 text-white/65 font-mono">
+              <ScrambleText text="GET IN TOUCH" className="" />
             </h2>
             <h3 className="text-4xl md:text-6xl lg:text-7xl font-display font-bold tracking-tighter mb-6 md:mb-8 leading-[0.9]">
               Let's build something{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">intelligent.</span>
             </h3>
             <p className="text-xl text-gray-400 mb-12 max-w-md leading-relaxed">
-              Have a project in mind? Looking to integrate AI into your workflow? Let's discuss how we can create value together.
+              Hiring for an AI role, or have a project that needs one? Tell me what you're working on and I'll get back to you.
             </p>
 
             <div className="space-y-8">
@@ -335,8 +355,8 @@ const Contact = () => {
                   <MapPin size={20} className="text-gray-400 group-hover:text-purple-400" />
                 </div>
                 <div>
-                  <span className="text-xs uppercase tracking-widest text-gray-500 block mb-1">Global Node</span>
-                  <span className="text-lg font-medium text-gray-300 group-hover:text-purple-400 transition-colors">Remote / Available Worldwide</span>
+                  <span className="text-xs uppercase tracking-widest text-gray-500 block mb-1">Location</span>
+                  <span className="text-lg font-medium text-gray-300 group-hover:text-purple-400 transition-colors">India · Remote worldwide</span>
                 </div>
               </div>
             </div>
@@ -365,7 +385,7 @@ const Contact = () => {
                         <>
                           Form service not configured.{' '}
                           <a
-                            href={`mailto:saurabhmj11@gmail.com?subject=Portfolio Inquiry from ${formState.name}&body=${encodeURIComponent(formState.message)}`}
+                            href={`mailto:saurabhmj11@gmail.com?subject=${encodeURIComponent(`Portfolio Inquiry from ${formState.name}`)}&body=${encodeURIComponent(formState.message)}`}
                             className="underline text-red-300 hover:text-white transition-colors"
                           >
                             Click here to email directly →
@@ -410,7 +430,7 @@ const Contact = () => {
                       <div className="w-2.5 h-2.5 rounded-full bg-red-500/60" />
                       <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/60" />
                       <div className="w-2.5 h-2.5 rounded-full bg-green-500/60" />
-                      <span className="ml-3 font-mono text-[11px] text-white/65 uppercase tracking-widest">new_connection.sh</span>
+                      <span className="ml-3 font-mono text-[11px] text-white/65 uppercase tracking-widest">new message</span>
                     </div>
 
                     <form
@@ -429,7 +449,7 @@ const Contact = () => {
                         focused={focusedField === 'name'}
                         onFocus={() => setFocusedField('name')}
                         onBlur={() => setFocusedField(null)}
-                        placeholderPhrases={['Enter identifier...', 'Your name...', 'Agent handle...']}
+                        placeholderPhrases={['Your name...', 'First and last name...']}
                       />
                       <TerminalField
                         label="Email" id="email" name="email" type="email" value={formState.email}
@@ -437,15 +457,15 @@ const Contact = () => {
                         focused={focusedField === 'email'}
                         onFocus={() => setFocusedField('email')}
                         onBlur={() => setFocusedField(null)}
-                        placeholderPhrases={['sys@domain.com', 'agent@neural.io', 'user@company.ai']}
+                        placeholderPhrases={['you@company.com', 'name@example.com']}
                       />
                       <TerminalField
-                        label="Payload" id="message" name="message" textarea value={formState.message}
+                        label="Message" id="message" name="message" textarea value={formState.message}
                         onChange={handleChange}
                         focused={focusedField === 'message'}
                         onFocus={() => setFocusedField('message')}
                         onBlur={() => setFocusedField(null)}
-                        placeholderPhrases={['State your objective...', 'Describe the mission...', 'What shall we build?']}
+                        placeholderPhrases={['Tell me about the role...', 'Describe your project...', 'What do you need built?']}
                       />
 
                       <div className="pt-4">
@@ -462,11 +482,11 @@ const Contact = () => {
                             </div>
                             <div className="relative flex items-center justify-center gap-3">
                               {isSubmitting ? (
-                                <><span className="font-mono text-sm">Transmitting</span> <Loader2 className="animate-spin" size={18} /></>
+                                <><span className="font-mono text-sm">Sending</span> <Loader2 className="animate-spin" size={18} /></>
                               ) : (
                                 <>
                                   <span className="translate-x-2 group-hover:translate-x-0 transition-transform duration-300 font-mono text-sm">
-                                    Transmit Directive
+                                    Send Message
                                   </span>
                                   <Send size={16} className="opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
                                 </>
@@ -487,4 +507,4 @@ const Contact = () => {
   );
 };
 
-export default Contact;
+export default Contact;

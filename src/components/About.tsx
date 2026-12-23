@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { profileLqip } from '../assets/profileLqip';
 import projectsData from '../data/projectsData';
+import SpaceLayer, { Planet } from './space/SpaceLayer';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -41,7 +42,8 @@ const ProfileImage = ({ imageRef }: ProfileImageProps) => {
         ref={imageRef}
         src="/profile.webp"
         alt="Saurabh Lokhande — AI Engineer"
-        fetchPriority="high"
+        // React 18 warns on camelCase fetchPriority; pass the DOM attribute.
+        {...{ fetchpriority: 'high' }}
         decoding="async"
         loading="eager"
         className="w-full h-full object-cover object-top rounded-full shadow-[0_0_80px_rgba(96,165,250,0.3)] border-4 border-white/10 bg-[#111] transition-[filter] duration-500"
@@ -82,10 +84,11 @@ const AboutDesktop = () => {
     // This prevents the "jumbled mid-flight" flash during slow JS hydration
     headlineEl.style.opacity = '0';
 
+    let ctx: gsap.Context | undefined;
     const timer = setTimeout(() => {
       headlineEl.style.opacity = '1';
 
-      const ctx = gsap.context(() => {
+      ctx = gsap.context(() => {
         // ── 1. Build headline: per-character spans scattered in 3D ───────────
         const HEADLINE = 'ENGINEERING AGENTIC ARCHITECTURES';
         headlineEl.innerHTML = '';
@@ -230,11 +233,12 @@ const AboutDesktop = () => {
           );
         });
       }, containerRef);
-
-      return () => ctx.revert();
     }, 120); // end loading gate setTimeout
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      ctx?.revert();
+    };
   }, []);
 
   return (
@@ -251,9 +255,14 @@ const AboutDesktop = () => {
 
       <section
         ref={sectionRef}
-        className="relative w-full h-screen bg-transparent flex justify-center items-center"
+        className="relative isolate w-full h-screen bg-transparent flex justify-center items-center"
         style={{ perspective: '1200px' }}
       >
+        {/* The horizon of an ice world, low enough to leave the bio clear */}
+        <SpaceLayer seed={3}>
+          <Planet name="ice" drift={0} className="left-1/2 -translate-x-1/2 w-[max(150vw,900px)] top-[calc(84%-0.07*max(150vw,900px))] opacity-80" />
+        </SpaceLayer>
+
         {/* Scattered headline characters layer — full screen, behind everything */}
         <div
           ref={headlineRef}

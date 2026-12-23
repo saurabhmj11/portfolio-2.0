@@ -1,7 +1,7 @@
 /**
  * A tiny, honest "embedding space" for the hero.
  *
- * Every shipped project (concepts excluded) is embedded from its title,
+ * Every project a visitor can open (a repo or live link; concepts excluded) is embedded from its title,
  * category, description, tech stack, approach and evaluation summary: hashed
  * TF-IDF (sublinear tf × idf, signed feature hashing), then L2-normalised. The visitor's query is embedded the same way and the
  * top-k projects are retrieved by real cosine similarity, so the scores shown
@@ -9,8 +9,10 @@
  * vectors to 3D so semantically similar projects land near each other.
  */
 import projectsData, { type Project } from '../../data/projectsData';
+import { mulberry32 } from '../../utils/random';
 
-export const DIMS = 512;
+// Roomy enough that hash collisions do not reorder the results (at 512 they did).
+export const DIMS = 2048;
 export const TOP_K = 4;
 // Mirrors the hero's claim, so the demo retrieves the evidence for it.
 export const QUERY = 'Who builds hybrid retrieval and agent systems, and evaluates them?';
@@ -20,18 +22,6 @@ const STOPWORDS = new Set([
     'is', 'are', 'that', 'this', 'it', 'as', 'at', 'or', 'into', 'who', 'can',
     'their', 'its', 'be', 'using', 'via', 'your', 'our', 'we', 'i',
 ]);
-
-/** Deterministic PRNG so the scene is identical on every visit. */
-export function mulberry32(seed: number): () => number {
-    let a = seed >>> 0;
-    return () => {
-        a = (a + 0x6d2b79f5) >>> 0;
-        let t = a;
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-}
 
 /** FNV-1a string hash. */
 function hash(str: string): number {
@@ -102,7 +92,7 @@ export function cosine(a: Float32Array, b: Float32Array): number {
     return s;
 }
 
-function projectText(p: Project): string {
+export function projectText(p: Project): string {
     // Everything the case study actually says: tech stack and category (weighted),
     // the approach, and — where it exists — the evaluation write-up.
     const tech = p.technologies.join(' ');
@@ -112,9 +102,9 @@ function projectText(p: Project): string {
     ].join(' ');
 }
 
-/** Concept projects (no repo or demo yet) are not part of the searchable space. */
+/** Only projects with something to open: the scene invites visitors to check the evidence. */
 export function searchableProjects(): Project[] {
-    return projectsData.filter(p => p.status !== 'concept');
+    return projectsData.filter(p => p.status !== 'concept' && Boolean(p.repo || p.liveUrl || p.link));
 }
 
 export interface EmbeddedProject {

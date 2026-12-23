@@ -61,7 +61,7 @@ fun_fact: "I ship code with more enthusiasm than my coffee intake would suggest 
 
 ---
 
-### 🧠 Tech Arsenal
+### 🧠 Tech Stack
 
 <div align="center">
 

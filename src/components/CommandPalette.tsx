@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, ArrowRight, Zap, FileText, User, Mail, Github, Linkedin } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import { scrollToSection as scrollToHomeSection } from '../utils/scrollToSection';
 import projectsData from '../data/projectsData';
 
 interface CommandItem {
@@ -23,10 +25,10 @@ const CommandPalette = () => {
 
     const commands: CommandItem[] = [
         // Navigation
-        { id: 'nav-home', title: 'Go to Home', description: 'Jump to the landing section', icon: <Zap className="w-4 h-4" />, category: 'Navigation', action: () => scrollToSection('#home') },
-        { id: 'nav-projects', title: 'View Projects', description: 'See the neural web of work', icon: <FileText className="w-4 h-4" />, category: 'Navigation', action: () => scrollToSection('#projects') },
-        { id: 'nav-about', title: 'Read Bio', description: 'About Saurabh and his mission', icon: <User className="w-4 h-4" />, category: 'Navigation', action: () => scrollToSection('#about') },
-        { id: 'nav-contact', title: 'Get in Touch', description: 'Initialize a new connection', icon: <Mail className="w-4 h-4" />, category: 'Navigation', action: () => scrollToSection('#contact') },
+        { id: 'nav-home', title: 'Go to Home', description: 'Back to the top', icon: <Zap className="w-4 h-4" />, category: 'Navigation', action: () => scrollToSection('#home') },
+        { id: 'nav-projects', title: 'View Projects', description: 'Browse selected work', icon: <FileText className="w-4 h-4" />, category: 'Navigation', action: () => scrollToSection('#projects') },
+        { id: 'nav-about', title: 'Read Bio', description: 'Background and experience', icon: <User className="w-4 h-4" />, category: 'Navigation', action: () => scrollToSection('#about') },
+        { id: 'nav-contact', title: 'Get in Touch', description: 'Send a message', icon: <Mail className="w-4 h-4" />, category: 'Navigation', action: () => scrollToSection('#contact') },
         
         // Projects (Dynamic from data)
         ...projectsData.map(p => ({
@@ -39,8 +41,8 @@ const CommandPalette = () => {
         })),
 
         // Social
-        { id: 'social-github', title: 'GitHub Profile', description: 'Explore my open source work', icon: <Github className="w-4 h-4" />, category: 'Social', action: () => window.open('https://github.com/saurabhmj11', '_blank') },
-        { id: 'social-linkedin', title: 'LinkedIn Profile', description: 'Connect for opportunities', icon: <Linkedin className="w-4 h-4" />, category: 'Social', action: () => window.open('https://www.linkedin.com/in/saurabhsl/', '_blank') },
+        { id: 'social-github', title: 'GitHub Profile', description: 'Explore my open source work', icon: <Github className="w-4 h-4" />, category: 'Social', action: () => { window.open('https://github.com/saurabhmj11', '_blank'); setIsOpen(false); } },
+        { id: 'social-linkedin', title: 'LinkedIn Profile', description: 'Connect for opportunities', icon: <Linkedin className="w-4 h-4" />, category: 'Social', action: () => { window.open('https://www.linkedin.com/in/saurabhsl/', '_blank'); setIsOpen(false); } },
     ];
 
     const filteredCommands = query === '' 
@@ -54,14 +56,10 @@ const CommandPalette = () => {
     const scrollToSection = (id: string) => {
         setIsOpen(false);
         if (window.location.pathname !== '/') {
-            navigate('/');
-            setTimeout(() => {
-                const el = document.querySelector(id);
-                el?.scrollIntoView({ behavior: 'smooth' });
-            }, 100);
+            // Let App.tsx resolve the hash once the route transition has finished.
+            navigate(`/${id}`);
         } else {
-            const el = document.querySelector(id);
-            el?.scrollIntoView({ behavior: 'smooth' });
+            scrollToHomeSection(id);
         }
     };
 
@@ -72,7 +70,10 @@ const CommandPalette = () => {
         }
         if (e.key === 'Escape') setIsOpen(false);
 
-        if (isOpen) {
+        // Only act on keys aimed at the palette (not e.g. the terminal input).
+        const target = e.target as Node | null;
+        const fromPalette = !target || target === document.body || target === document.documentElement || !!containerRef.current?.contains(target);
+        if (isOpen && fromPalette) {
             if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 setSelectedIndex(prev => (prev + 1) % filteredCommands.length);
@@ -114,7 +115,7 @@ const CommandPalette = () => {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [isOpen]);
 
-    return (
+    return createPortal(
         <AnimatePresence>
             {isOpen && (
                 <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] px-4">
@@ -149,7 +150,7 @@ const CommandPalette = () => {
                         </div>
 
                         {/* Command List */}
-                        <div className="max-h-[50vh] overflow-y-auto py-2 custom-scrollbar">
+                        <div data-lenis-prevent className="max-h-[50vh] overflow-y-auto py-2 custom-scrollbar">
                             {filteredCommands.length === 0 ? (
                                 <div className="px-6 py-12 text-center">
                                     <p className="text-gray-500 text-sm">No results found for "{query}"</p>
@@ -216,13 +217,14 @@ const CommandPalette = () => {
                             </div>
                             <div className="flex items-center gap-2 text-[10px] text-gray-500 font-mono">
                                 <kbd className="px-1.5 py-0.5 bg-white/5 border border-white/10 rounded">ENTER</kbd>
-                                <span>Execute</span>
+                                <span>Open</span>
                             </div>
                         </div>
                     </motion.div>
                 </div>
             )}
-        </AnimatePresence>
+        </AnimatePresence>,
+        document.body
     );
 };
 

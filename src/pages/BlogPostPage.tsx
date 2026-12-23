@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Markdown from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import 'highlight.js/styles/github-dark.css';
-import { ArrowLeft, Clock, Calendar, ArrowUp } from 'lucide-react';
-import { motion, useScroll, useSpring } from 'framer-motion';
+import { ArrowLeft, Clock, Calendar } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 import postsData from '../data/posts.json';
 import Seo from '../components/Seo';
 import ScrambleText from '../components/ScrambleText';
+import SpaceLayer from '../components/space/SpaceLayer';
 
 interface PostData {
     slug: string;
@@ -20,40 +21,6 @@ interface PostData {
     content?: string;
     status: string;
 }
-
-// Reading progress bar at the top
-const ReadingProgress = () => {
-    const { scrollYProgress } = useScroll();
-    const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 30 });
-    return (
-        <motion.div
-            style={{ scaleX, transformOrigin: 'left' }}
-            className="fixed top-0 left-0 right-0 h-[2px] bg-white z-[200] pointer-events-none"
-        />
-    );
-};
-
-// Scroll to top button
-const ScrollToTop = () => {
-    const [visible, setVisible] = useState(false);
-    useEffect(() => {
-        const onScroll = () => setVisible(window.scrollY > 600);
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => window.removeEventListener('scroll', onScroll);
-    }, []);
-    return (
-        <motion.button
-            initial={false}
-            animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : 16 }}
-            transition={{ duration: 0.3 }}
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="fixed bottom-8 right-8 z-50 w-12 h-12 rounded-full border border-white/20 bg-black/80 backdrop-blur flex items-center justify-center hover:border-white/50 transition-colors"
-            aria-label="Scroll to top"
-        >
-            <ArrowUp className="w-4 h-4 text-white" />
-        </motion.button>
-    );
-};
 
 const BlogPostPage = () => {
     const { slug } = useParams();
@@ -82,9 +49,6 @@ const BlogPostPage = () => {
 
     return (
         <div className="min-h-screen bg-[#020202] text-white">
-            <ReadingProgress />
-            <ScrollToTop />
-
             <Seo
                 title={`${post.title} — Research Log`}
                 description={post.excerpt || ''}
@@ -96,7 +60,8 @@ const BlogPostPage = () => {
             />
 
             {/* ── HERO HEADER ── */}
-            <header className="relative pt-28 pb-0 overflow-hidden border-b border-white/10">
+            <header className="relative isolate pt-28 pb-0 overflow-hidden border-b border-white/10">
+                <SpaceLayer seed={12} />
 
                 {/* Subtle grid */}
                 <div

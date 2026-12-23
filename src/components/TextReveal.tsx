@@ -17,9 +17,14 @@ interface TextRevealProps {
      * they paint immediately (keeps Largest Contentful Paint fast) and only slide.
      */
     fade?: boolean;
+    /**
+     * When false, words wait in their start pose and the reveal is held until
+     * this turns true (e.g. the hero waits for the preloader). Default true.
+     */
+    play?: boolean;
 }
 
-const TextReveal: React.FC<TextRevealProps> = ({ children, className, el: Wrapper = 'p', delay = 0, threshold = 0.85, fade = true }) => {
+const TextReveal: React.FC<TextRevealProps> = ({ children, className, el: Wrapper = 'p', delay = 0, threshold = 0.85, fade = true, play = true }) => {
     const ref = useRef<HTMLElement>(null);
 
     useEffect(() => {
@@ -27,10 +32,15 @@ const TextReveal: React.FC<TextRevealProps> = ({ children, className, el: Wrappe
         const ctx = gsap.context(() => {
             const words = ref.current?.querySelectorAll('.word');
             if (words) {
+                const from = fade
+                    ? { y: 100, opacity: 0, rotateX: 45 }
+                    : { yPercent: 35, rotateX: 25 };
+                if (!play) {
+                    gsap.set(words, from);
+                    return;
+                }
                 gsap.fromTo(words,
-                    fade
-                        ? { y: 100, opacity: 0, rotateX: 45 }
-                        : { yPercent: 35, rotateX: 25 },
+                    from,
                     {
                         y: 0,
                         yPercent: 0,
@@ -51,7 +61,7 @@ const TextReveal: React.FC<TextRevealProps> = ({ children, className, el: Wrappe
         }, ref);
 
         return () => ctx.revert();
-    }, [delay, threshold, children, fade]);
+    }, [delay, threshold, children, fade, play]);
 
     const words = children.split(" ");
 

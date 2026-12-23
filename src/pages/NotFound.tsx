@@ -4,12 +4,18 @@ import { motion } from 'framer-motion';
 import { Canvas } from '@react-three/fiber';
 import { Home } from 'lucide-react';
 import Seo from '../components/Seo';
+import SpaceLayer, { Asteroids, Comet, Planet } from '../components/space/SpaceLayer';
 // Lazy load to avoid circular dependencies or heavy initial load
 const Robot3D = React.lazy(() => import('../components/Robot3D'));
 
 const NotFound = () => {
     return (
-        <div className="min-h-screen bg-off-white dark:bg-[#050505] flex flex-col items-center justify-center p-4 relative overflow-hidden text-primary-text dark:text-white">
+        <div className="min-h-screen bg-off-white dark:bg-[#050505] flex flex-col items-center justify-center p-4 relative isolate overflow-hidden text-primary-text dark:text-white">
+            <SpaceLayer seed={14}>
+                <Planet name="moon" drift={0} className="-left-24 -bottom-24 w-72 lg:-left-60 lg:-bottom-40 lg:w-[32rem] opacity-80" />
+                <Comet className="right-[6%] top-24" />
+                <Asteroids seed={14} />
+            </SpaceLayer>
             <Seo title="Page not found" description="This page does not exist." noindex />
 
             {/* Background elements */}
@@ -44,9 +50,9 @@ const NotFound = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 }}
                 >
-                    <h2 className="text-2xl md:text-3xl font-bold mb-4">System Error: Page Not Found</h2>
+                    <h2 className="text-2xl md:text-3xl font-bold mb-4">Page not found</h2>
                     <p className="text-gray-600 dark:text-gray-400 mb-8 max-w-md mx-auto">
-                        The requested trajectory is outside the known universe. The coordinate you are trying to access does not exist.
+                        This page doesn't exist or has moved. Check the address, or go back to the home page.
                     </p>
                 </motion.div>
 
@@ -60,7 +66,7 @@ const NotFound = () => {
                         className="group flex items-center gap-2 bg-black dark:bg-white text-white dark:text-black px-8 py-3 rounded-full font-bold uppercase tracking-wide hover:opacity-90 transition-all hover:scale-105"
                     >
                         <Home size={20} />
-                        <span>Return to Base</span>
+                        <span>Back to Home</span>
                     </Link>
                 </motion.div>
 

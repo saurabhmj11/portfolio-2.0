@@ -6,6 +6,7 @@ import ScrollReveal from './ScrollReveal';
 import ScrambleText from './ScrambleText';
 import Card3DTilt from './Card3DTilt';
 import projectsData from '../data/projectsData';
+import SpaceLayer, { Asteroids, Constellation } from './space/SpaceLayer';
 
 // ─── Tech Stack Data ──────────────────────────────────────────────────────────
 const STACK = [
@@ -123,9 +124,13 @@ const Skills = () => {
     return (
         <section
             ref={ref}
-            className="py-20 md:py-32 bg-[#050505] text-white relative overflow-hidden"
+            className="py-20 md:py-32 bg-[#050505] text-white relative isolate overflow-hidden"
             id="skills"
         >
+            <SpaceLayer seed={4}>
+                <Constellation className="top-4 -right-12 w-48 md:top-28 md:right-[5%] md:w-72" />
+                <Asteroids seed={4} />
+            </SpaceLayer>
 
             {/* Background atmosphere */}
             <div className="absolute inset-0 pointer-events-none">
@@ -133,24 +138,24 @@ const Skills = () => {
                 <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-blue-900/8 rounded-full blur-[160px]" />
             </div>
 
-            <div className="max-w-7xl mx-auto px-6 relative z-10">
+            <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
 
                 {/* ── Header ── */}
                 <ScrollReveal>
                     <div className="mb-10 md:mb-12">
-                        <span className="text-xs font-mono text-gray-500 uppercase tracking-[0.3em] mb-4 block">
-                            // SYSTEM CAPABILITIES
+                        <span className="text-[11px] md:text-xs font-mono text-white/65 uppercase tracking-[0.3em] mb-4 block">
+                            // WHAT I WORK WITH
                         </span>
                         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                             <h2 className="text-[clamp(2.5rem,7vw,5rem)] font-display font-black leading-[0.9] tracking-tighter uppercase">
                                 <ScrambleText text="Technical" />
                                 <br />
                                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-400 to-gray-700 italic">
-                                    <ScrambleText text="Arsenal" />
+                                    <ScrambleText text="Skills" />
                                 </span>
                             </h2>
                             <p className="max-w-sm text-gray-500 font-mono text-xs leading-relaxed border-l border-white/10 pl-4">
-                                Full-stack AI engineering across the entire delivery stack — from LLM agent design
+                                The tools I use to take AI products from design to release — from LLM agents
                                 to production deployments on Render, Vercel, and Docker.
                             </p>
                         </div>

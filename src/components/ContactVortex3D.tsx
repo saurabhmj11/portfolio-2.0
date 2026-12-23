@@ -1,9 +1,10 @@
-import { useRef, useMemo, useEffect } from 'react';
+import { useRef, useMemo, useEffect, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 // ── Vortex Particle Mesh ──────────────────────────────────────────────────────
 const PARTICLE_COUNT = 400;
+const CORE_LIGHT_COLOR = new THREE.Color(0.3, 0.5, 1.0);
 
 interface VortexProps {
     speed: number;       // 0 = idle, 1 = typing, 2 = submitting
@@ -138,7 +139,7 @@ const VortexParticles = ({ speed, explode }: VortexProps) => {
         <>
             <points ref={pointsRef} geometry={geometry} material={material} />
             {/* Central core glow */}
-            <pointLight color={new THREE.Color(0.3, 0.5, 1.0)} intensity={1.0 + speed * 0.5} distance={4} position={[0, 0, 0]} />
+            <pointLight color={CORE_LIGHT_COLOR} intensity={1.0 + speed * 0.5} distance={4} position={[0, 0, 0]} />
         </>
     );
 };
@@ -154,10 +155,25 @@ interface ContactVortex3DProps {
 const ContactVortex3D = ({ isTyping, isSubmitting, isSuccess, className = '' }: ContactVortex3DProps) => {
     const speed = isSubmitting ? 2 : isTyping ? 1 : 0;
     const explode = isSuccess;
+    const wrapperRef = useRef<HTMLDivElement>(null);
+    const [frameloop, setFrameloop] = useState<'always' | 'never'>('always');
+
+    // Only render while the vortex is on screen (same pattern as InteractiveCore)
+    useEffect(() => {
+        const el = wrapperRef.current;
+        if (!el) return;
+        const observer = new IntersectionObserver(
+            ([entry]) => setFrameloop(entry.isIntersecting ? 'always' : 'never'),
+            { rootMargin: '100px', threshold: 0 }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
 
     return (
-        <div className={`w-full h-full ${className}`} aria-hidden="true">
+        <div ref={wrapperRef} className={`w-full h-full ${className}`} aria-hidden="true">
             <Canvas
+                frameloop={frameloop}
                 camera={{ position: [0, 0, 5], fov: 55 }}
                 dpr={[1, 1.5]}
                 gl={{ antialias: false, alpha: true }}

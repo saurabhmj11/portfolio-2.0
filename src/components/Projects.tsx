@@ -4,12 +4,14 @@ import { ArrowUpRight, PlayCircle } from 'lucide-react';
 import { useAudioDirector } from '../context/AudioContext';
 import useIsMobile from '../hooks/useIsMobile';
 import { prefersReducedMotion } from '../hooks/useIdleReady';
+import { useCardFlight } from '../hooks/useCardFlight';
 import ScrollReveal from './ScrollReveal';
 import ScrambleText from './ScrambleText';
 import OptimizedImage from './OptimizedImage';
 import ProjectModal from './ProjectModal';
 import RagJourney from './journey/RagJourney';
 import projectsData, { type Project } from '../data/projectsData';
+import SpaceLayer, { Asteroids } from './space/SpaceLayer';
 
 const PROJECT_FILTERS = [
     { id: 'all', label: 'All' },
@@ -23,7 +25,7 @@ type FilterId = typeof PROJECT_FILTERS[number]['id'];
 const matchesFilter = (project: Project, filter: FilterId): boolean => {
     if (filter === 'all') return true;
     const cat = project.category.toLowerCase();
-    if (filter === 'ai') return cat.includes('ai') || cat.includes('agent') || cat.includes('data');
+    if (filter === 'ai') return /\b(ai|rag|data)\b|agent/.test(cat);
     if (filter === 'web') return cat.includes('web') || cat.includes('booking') || cat.includes('corporate');
     if (filter === 'rpa') return cat.includes('rpa') || cat.includes('automation');
     return true;
@@ -50,19 +52,34 @@ const Projects = () => {
         if (inView) playSectionChime('projects');
     }, [inView, playSectionChime]);
 
+    // The card's image flies into the pop-up and back (see useCardFlight).
+    const { prepare, open: startFlight, imageReady, prepareReturn } = useCardFlight();
+    const [fromCard, setFromCard] = useState(false);
+
+    // Opened from the 3D journey: no card to fly from, so the pop-up animates in as usual.
     const openById = useCallback((id: string) => {
         const p = projectsData.find(x => x.id === id);
-        if (p) setSelected(p);
+        if (p) { setFromCard(false); setSelected(p); }
     }, []);
-    const close = useCallback(() => setSelected(null), []);
+    const openFromCard = (project: Project) => {
+        setFromCard(prepare(project.id));
+        setSelected(project);
+    };
+    const close = useCallback(() => {
+        const flyBack = prepareReturn();
+        setSelected(null);
+        // Next frame: the scroll lock is off again, so the card is measured where it will be.
+        if (flyBack) requestAnimationFrame(flyBack);
+    }, [prepareReturn]);
 
     return (
         <section ref={ref} id="projects" className="relative z-10 w-full bg-background">
+            <SpaceLayer seed={1}><Asteroids seed={1} count={5} /></SpaceLayer>
 
             {/* Heading */}
-            <div className="max-w-7xl mx-auto px-6 pt-24 md:pt-32 pb-10 md:pb-16">
+            <div className="max-w-7xl mx-auto px-6 md:px-12 pt-24 md:pt-32 pb-10 md:pb-16">
                 <ScrollReveal>
-                    <span className="text-xs font-mono text-gray-500 uppercase tracking-[0.3em] mb-4 block">// SELECTED WORK</span>
+                    <span className="text-[11px] md:text-xs font-mono text-white/65 uppercase tracking-[0.3em] mb-4 block">// SELECTED WORK</span>
                     <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                         <h2 className="text-[clamp(2.75rem,8vw,6.5rem)] font-display font-black leading-[0.9] tracking-tighter uppercase text-white">
                             <ScrambleText text="Selected" />
@@ -80,20 +97,21 @@ const Projects = () => {
             {showJourney && <RagJourney onSelect={openById} />}
 
             {/* All projects */}
-            <div id="projects-grid" className="max-w-7xl mx-auto px-6 pb-24 md:pb-32 scroll-mt-24">
+            <div id="projects-grid" className="max-w-7xl mx-auto px-6 md:px-12 pb-24 md:pb-32 scroll-mt-24">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
                     {showJourney ? (
-                        <h3 className="font-mono text-xs uppercase tracking-[0.3em] text-gray-500">
+                        <h3 aria-live="polite" className="font-mono text-[11px] md:text-xs uppercase tracking-[0.3em] text-white/65">
                             Showing {filteredProjects.length} of {projectsData.length} projects
                         </h3>
                     ) : (
                         <span />
                     )}
-                    <div className="flex flex-wrap gap-2">
+                    <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-2">
                         {PROJECT_FILTERS.map((filter) => (
                             <button
                                 key={filter.id}
                                 type="button"
+                                aria-pressed={activeFilter === filter.id}
                                 onClick={() => setActiveFilter(filter.id)}
                                 className={`px-3.5 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-wider border transition-colors cursor-pointer ${
                                     activeFilter === filter.id
@@ -111,10 +129,10 @@ const Projects = () => {
                         <li key={project.id}>
                             <button
                                 type="button"
-                                onClick={() => setSelected(project)}
+                                onClick={() => openFromCard(project)}
                                 className="group w-full h-full text-left rounded-3xl overflow-hidden border border-white/10 bg-white/[0.03] hover:border-cyan-400/40 hover:bg-white/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 transition-colors duration-300 flex flex-col"
                             >
-                                <div className="relative h-48 overflow-hidden">
+                                <div data-card-media={project.id} className="relative h-48 overflow-hidden">
                                     <OptimizedImage
                                         src={project.image}
                                         alt=""
@@ -140,7 +158,8 @@ const Projects = () => {
                                         )}
                                     </span>
                                     <span className="flex items-start justify-between gap-3">
-                                        <span className="text-2xl font-display font-bold text-white leading-tight">{project.title}</span>
+                                        {/* Zero-width space: lets a long name like OneOfficeAutomation wrap between its words. */}
+                                        <span className="min-w-0 text-2xl font-display font-bold text-white leading-tight">{project.title.replace(/([a-z])([A-Z])/g, '$1\u200b$2')}</span>
                                         <ArrowUpRight className="w-5 h-5 shrink-0 text-gray-500 group-hover:text-white group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all" aria-hidden="true" />
                                     </span>
                                     {project.metrics.length > 0 && (
@@ -167,7 +186,13 @@ const Projects = () => {
                 </ul>
             </div>
 
-            <ProjectModal project={selected} onClose={close} />
+            <ProjectModal
+                project={selected}
+                onClose={close}
+                fromCard={fromCard}
+                onOpened={startFlight}
+                onImageReady={imageReady}
+            />
         </section>
     );
 };

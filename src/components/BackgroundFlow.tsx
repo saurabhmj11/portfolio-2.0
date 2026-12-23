@@ -21,7 +21,7 @@ const BackgroundFlow = () => {
         <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
             {/* Global Gradient Shift */}
             <motion.div
-                className="absolute inset-0 transition-colors duration-[2000ms]"
+                className="absolute inset-0"
                 style={{ backgroundColor: bg1 }}
             />
 

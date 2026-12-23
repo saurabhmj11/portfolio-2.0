@@ -1,5 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from 'framer-motion';
+import { useLenis } from 'lenis/react';
+import { beginIntro, markIntroDone } from '../utils/introSignal';
+import { scrollToSection } from '../utils/scrollToSection';
 
 interface PreloaderProps {
     onComplete: () => void;
@@ -81,21 +84,60 @@ const PRELOADER_KEYFRAMES = `
 
 const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     const [isVisible, setIsVisible] = useState(true);
+    const lenis = useLenis();
+    const lenisRef = useRef(lenis);
+    const doneRef = useRef(false);
+    const onCompleteRef = useRef(onComplete);
 
+    useEffect(() => {
+        onCompleteRef.current = onComplete;
+    }, [onComplete]);
+
+    // Tell the hero/header to hold their entrances until the preloader lifts.
+    // Layout effect so it lands before any consumer's passive effect reads it.
+    useLayoutEffect(() => {
+        beginIntro();
+    }, []);
+
+    // body overflow alone can't lock a Lenis root scroller (Lenis drives the
+    // window itself), so stop Lenis too. body overflow stays as the fallback
+    // for the reduced-motion path where Lenis isn't mounted.
     useEffect(() => {
         document.body.style.overflow = 'hidden';
         return () => {
             document.body.style.overflow = '';
+            lenisRef.current?.start();
         };
     }, []);
 
-    const handleComplete = () => {
+    useEffect(() => {
+        lenisRef.current = lenis;
+        if (lenis && !doneRef.current) lenis.stop();
+    }, [lenis]);
+
+    // Stable identity: ProgressIndicator's effect depends on it, and a new
+    // function every render would restart the progress tween.
+    const handleComplete = useCallback(() => {
+        doneRef.current = true;
+        const l = lenisRef.current;
+        l?.start();
+        const hash = window.location.hash;
+        if (hash && hash !== '#main-content') {
+            // Deep link: App's scroll ran while Lenis was stopped, so redo it now.
+            scrollToSection(hash);
+        } else if (l) {
+            // Undo anything scrolled under the overlay: start at the top.
+            l.scrollTo(0, { immediate: true });
+        } else {
+            window.scrollTo(0, 0);
+        }
+        markIntroDone();
         setIsVisible(false);
         setTimeout(() => {
-            onComplete();
+            onCompleteRef.current();
             document.body.style.overflow = '';
-        }, 300); // Shortened exit animation
-    };
+        }, 400); // Matches the 0.4s overlay fade so it finishes before unmount
+    }, []);
 
     const words = nameString.split(" ");
 
@@ -172,7 +214,7 @@ const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
                             y: -50,
                             opacity: 0,
                             filter: "blur(10px)",
-                            transition: { duration: 0.8, ease: [0.76, 0, 0.24, 1] }
+                            transition: { duration: 0.4, ease: [0.76, 0, 0.24, 1] }
                         }}
                     >
                         {/* Cinematic Typography Reveal */}
@@ -232,10 +274,11 @@ const ProgressIndicator = ({ onComplete }: { onComplete: () => void }) => {
 
     useEffect(() => {
         const controls = animate(progress, 100, {
-            duration: 0.5, // 0.5 seconds — fast, snappy
+            duration: 1.0, // still quick, but the name lands before the exit
             ease: "linear",
             onComplete: () => {
-                setTimeout(onComplete, 100);
+                // Short hold on 100% / SYSTEM_READY before the exit
+                setTimeout(onComplete, 250);
             }
         });
         return controls.stop;
@@ -247,7 +290,7 @@ const ProgressIndicator = ({ onComplete }: { onComplete: () => void }) => {
                 className="h-[3px] bg-white/10 w-full overflow-hidden rounded-full relative"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
+                transition={{ delay: 0.15 }}
             >
                 <motion.div
                     className="absolute top-0 left-0 bottom-0 bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400 origin-left"
@@ -267,7 +310,7 @@ const ProgressIndicator = ({ onComplete }: { onComplete: () => void }) => {
                 className="font-mono text-xs md:text-sm tracking-widest flex justify-between w-full"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 0.6 }}
+                transition={{ delay: 0.2 }}
             >
                 <motion.span className="flex items-center gap-2" style={{ color: statusColor }}>
                     <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />

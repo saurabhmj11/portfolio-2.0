@@ -3,6 +3,7 @@ import { Home, MessageSquare, User } from 'lucide-react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import useHaptic from '../hooks/useHaptic';
 import { soundManager } from '../utils/SoundManager';
+import { scrollToSection } from '../utils/scrollToSection';
 
 interface AgentDockProps {
     setIsChatOpen: (v: boolean) => void;
@@ -40,7 +41,7 @@ const AgentDock: React.FC<AgentDockProps> = ({ setIsChatOpen, isChatOpen }) => {
 
     const scrollToTop = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); };
     const scrollToContact = () => {
-        document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+        scrollToSection('#contact');
     };
     const toggleChat = () => {
         setIsChatOpen(!isChatOpen);
@@ -50,11 +51,11 @@ const AgentDock: React.FC<AgentDockProps> = ({ setIsChatOpen, isChatOpen }) => {
 
     return (
         <motion.div
-            initial={{ y: 100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
+            initial={{ x: '-50%', y: 100, opacity: 0 }}
+            animate={{ x: '-50%', y: 0, opacity: 1 }}
             transition={{ delay: 1, type: 'spring', stiffness: 200, damping: 20 }}
             style={{ scaleX, scaleY }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 px-2 py-2 bg-black/85 backdrop-blur-xl border border-white/12 rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.5)] md:hidden origin-center"
+            className="fixed bottom-[calc(92px+env(safe-area-inset-bottom))] left-1/2 z-50 flex items-center gap-1 px-2 py-2 bg-black/85 backdrop-blur-xl border border-white/12 rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.5)] md:hidden origin-center"
         >
             <DockItem icon={<Home size={19} />} label="Home" onClick={scrollToTop} />
 
@@ -80,7 +81,7 @@ const DockItem = ({ icon, label, onClick, isActive = false }: {
         <motion.button
             onClick={() => { onClick(); haptic('light'); }}
             whileTap={{ scale: 0.85 }}
-            className={`p-3 rounded-full transition-all ${isActive ? 'bg-white/20 text-white' : 'text-white/50 hover:text-white hover:bg-white/10'}`}
+            className={`relative p-3 rounded-full transition-all ${isActive ? 'bg-white/20 text-white' : 'text-white/50 hover:text-white hover:bg-white/10'}`}
             aria-label={label}
         >
             {icon}

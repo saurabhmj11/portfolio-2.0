@@ -14,6 +14,9 @@ vi.mock('../Magnetic', () => ({
     default: ({ children }: { children: React.ReactNode }) => <div data-testid="magnetic-mock">{children}</div>
 }));
 
+// The sky behind the footer is decoration and leans on framer-motion hooks
+vi.mock('../space/SpaceLayer', () => ({ default: () => null, Planet: () => null }));
+
 // Mock framer-motion to avoid complex animation handling in tests
 type MotionDivProps = {
     children?: React.ReactNode;
@@ -84,14 +87,13 @@ describe('Footer Component', () => {
         expect(resumeLink).toHaveAttribute('href', '/resume');
     });
 
-    it('renders system status bar with a static location and version, without geolocating the visitor', () => {
+    it('renders system status bar with a name, availability and a static location, without geolocating the visitor', () => {
         const spy = vi.spyOn(globalThis, 'fetch');
 
         renderFooter();
 
-        expect(screen.getByText(/WARDHA, MH/i)).toBeInTheDocument();
-        expect(screen.getByText(/V_2026\.1/i)).toBeInTheDocument();
-        expect(screen.getByText(/DEPLOYMENT READY/i)).toBeInTheDocument();
+        expect(screen.getByText(/Wardha, India/i)).toBeInTheDocument();
+        expect(screen.getByText(/Open to work/i)).toBeInTheDocument();
         // Privacy: the footer must not send the visitor's IP to a lookup service.
         expect(spy).not.toHaveBeenCalledWith(expect.stringContaining('ipapi'), expect.anything());
 
