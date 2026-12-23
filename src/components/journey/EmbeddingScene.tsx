@@ -274,6 +274,10 @@ function CameraRig({ space, progress }: { space: EmbeddingSpace; progress: Scene
         c.divideScalar(Math.max(ret.length, 1));
         return c.lerp(new THREE.Vector3(...space.query.position), 0.4);
     }, [space]);
+    // How far each retrieved project (and the query) sits from the focus point.
+    const spread = useMemo(() => [
+        ...space.projects.filter(p => p.retrieved).map(p => p.position), space.query.position,
+    ].map(p => new THREE.Vector3(...p).sub(focusPoint)), [space, focusPoint]);
     const answerPoint = useMemo(() => {
         const ret = space.projects.filter(p => p.retrieved);
         const q = new THREE.Vector3(...space.query.position);
@@ -291,7 +295,7 @@ function CameraRig({ space, progress }: { space: EmbeddingSpace; progress: Scene
         return () => window.removeEventListener('pointermove', onMove);
     }, []);
 
-    useFrame(({ clock }, dt) => {
+    useFrame(({ clock, size }, dt) => {
         const p = progress.current;
         const s = stages(p);
         const t = clock.elapsedTime;
@@ -302,7 +306,12 @@ function CameraRig({ space, progress }: { space: EmbeddingSpace; progress: Scene
         const idleLook = new THREE.Vector3(0, 0, 0);
 
         // Retrieve: dolly toward the query and its neighbours.
-        const retrievePos = focusPoint.clone().add(new THREE.Vector3(1.2, 1.4, 8.5));
+        // Back off just enough to keep all of them, and their labels, on screen.
+        const tanV = Math.tan(THREE.MathUtils.degToRad(25)); // half the 50° field of view
+        const tanH = tanV * (size.width / Math.max(size.height, 1));
+        const away = Math.min(20, spread.reduce((d, v) => Math.max(d,
+            v.z + Math.abs(v.x) / (tanH * 0.75), v.z + Math.abs(v.y) / (tanV * 0.6)), 8.5));
+        const retrievePos = focusPoint.clone().add(new THREE.Vector3(1.2, 1.4, away));
         // Generate: settle in front of the converged answer.
         // Frame the converged answer right of centre so the captions (bottom-left) stay clear.
         const ANSWER_SHIFT = new THREE.Vector3(-2.2, 0, 0);

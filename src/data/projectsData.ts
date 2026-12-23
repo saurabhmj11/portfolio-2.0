@@ -261,29 +261,29 @@ const projectsData: Project[] = [
     },
     {
         id: 'oneoffice-automation',
-        title: 'OneOffice Automation',
-        category: 'Enterprise RPA & AI · Employer',
+        title: 'OneOfficeAutomation (.com)',
+        category: 'Global Web & Automation · Employer',
         description:
-            'Intelligent automation at OneOfficeAutomation, my current employer: RPA, AI/ML, BPM, Python and SAP automation for businesses in India and Qatar.',
+            'Our global company website showcasing enterprise automation, web engineering, RPA, AI/ML, and integration services for clients across India, Qatar, and beyond.',
         image:
             'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=2670&auto=format&fit=crop',
-        technologies: ['UiPath', 'Python', 'AI/ML', 'SAP Automation', 'RPA'],
+        technologies: ['UiPath', 'Python', 'AI/ML', 'SAP Automation', 'Web & Integrations'],
         details: {
             problem:
-                'Enterprise clients face operational bottlenecks with repetitive, manual tasks across legacy systems like SAP, leading to inefficiencies and human errors.',
+                'Enterprise clients face operational bottlenecks with repetitive, manual tasks across legacy systems and need a unified showcase of automation, web, and integration capabilities.',
             solution:
-                'Designed and deployed intelligent software bots that automate complex business processes by integrating RPA with Machine Learning models and custom Python scripts.',
+                'Built the global OneOfficeAutomation (.com) platform showcasing RPA, AI/ML, custom web development, and enterprise system integration services.',
             architecture:
-                'Built on industry-leading RPA platforms coupled with Python microservices for custom AI/ML integrations, orchestrated centrally for enterprise-scale deployment.',
+                'Modern web frontend paired with industry-leading RPA platforms and Python microservices for custom AI/ML and API integrations.',
             impact:
-                'Bots take over repetitive, rules-based work in systems such as SAP, so staff spend less time on manual data entry.',
+                'Bots take over repetitive, rules-based work in systems such as SAP, while the global web platform showcases automation, web, and integration services across India and Qatar.',
         },
         metrics: [
             { label: 'Regions', value: 'IN & QA' },
         ],
         liveUrl: 'https://oneofficeautomation.com',
         link: 'https://oneofficeautomation.com',
-        position: { x: '80%', y: '40%' },
+        position: { x: '78%', y: '38%' },
         topology: {
             nodes: [
                 { id: 'rpa', label: 'RPA Bots', icon: 'server', x: 20, y: 50 },
@@ -451,20 +451,213 @@ const parsed = extractJSON(rawOutput);
     {
         id: 'recovery-lab-qatar',
         title: 'Recovery Lab Qatar',
-        category: 'Health & Wellness Platform',
-        description: 'Website for Recovery Lab Qatar, a health and wellness clinic: a responsive React site that presents its therapies and treatments.',
-        image: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=2670&auto=format&fit=crop',
-        technologies: ['React', 'JavaScript', 'HTML5', 'CSS3'],
+        category: 'Web & Booking Platform',
+        description:
+            'Booking website and custom CMS for a wellness studio in Doha — class and service booking, subscriptions, customer accounts, online payments, and an admin panel for schedules, bookings, content, and reporting.',
+        image:
+            'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=2670&auto=format&fit=crop',
+        technologies: ['React', 'Custom CMS', 'Online Payments', 'Subscriptions', 'Admin Panel'],
         details: {
-            problem: 'Providing a seamless digital experience for clients to discover and book advanced, technology-driven health and wellness treatments.',
-            solution: 'Built a responsive React web app that showcases the clinic\'s therapies with a clean, modern UI.',
-            architecture: 'Single Page Application (SPA) built with React, leveraging modern web practices for fast loading times and optimal user experience.',
-            impact: 'Gives the clinic\'s clients a clear way to explore its treatments online.'
+            problem:
+                'Recovery Lab Qatar needed a unified digital platform for clients in Doha to browse therapies, book classes and services, manage subscriptions, and pay online without manual coordination.',
+            solution:
+                'Delivered a full-featured booking website and custom CMS supporting class and service scheduling, recurring subscriptions, customer accounts, online payment processing, and a dedicated admin panel.',
+            architecture:
+                'Responsive React frontend integrated with a custom CMS backend, payment gateway, customer account portal, and role-based admin dashboard for schedules, bookings, content, and reporting.',
+            impact:
+                'Streamlined studio operations in Doha end-to-end — automating class bookings, membership billing, and operational reporting while elevating customer experience.'
         },
-        metrics: [],
+        metrics: [
+            { label: 'Location', value: 'Doha, QA' },
+            { label: 'Core Modules', value: 'Booking + CMS' },
+        ],
         liveUrl: 'https://recoverylabqatar.com/',
         link: 'https://recoverylabqatar.com/',
         position: { x: '35%', y: '30%' }
+    },
+    {
+        id: 'new-horizon-contracting',
+        title: 'New Horizon Contracting',
+        category: 'Corporate Web Platform',
+        description:
+            'Corporate website for a Qatar contracting and maintenance company featuring structured service pages, a project showcase, and client enquiry forms.',
+        image:
+            'https://images.unsplash.com/photo-1504307651254-35680f356dfd?q=80&w=2670&auto=format&fit=crop',
+        technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Responsive UI', 'Enquiry Forms'],
+        details: {
+            problem:
+                'A Qatar-based contracting and maintenance company needed a credible, structured online presence to showcase completed projects and capture commercial service enquiries.',
+            solution:
+                'Built a fast corporate website with dedicated service pages, a curated project showcase gallery, and validated enquiry forms routed directly to their sales team.',
+            architecture:
+                'Modern responsive React application optimized for fast mobile and desktop performance, SEO discoverability, and seamless lead capture.',
+            impact:
+                'Established a professional digital storefront in Qatar that simplifies service discovery and accelerates inbound project enquiries.'
+        },
+        metrics: [
+            { label: 'Region', value: 'Qatar' },
+            { label: 'Sections', value: 'Services + Portfolio' },
+            { label: 'Lead Capture', value: 'Enquiry Forms' }
+        ],
+        position: { x: '15%', y: '68%' }
+    },
+    {
+        id: 'oneoffice-automation-in',
+        title: 'OneOfficeAutomation (.in)',
+        category: 'Regional Web Platform',
+        description:
+            'Our India company website tailored for domestic enterprise clients — showcasing automation services, local delivery capabilities, and direct client contact.',
+        image:
+            'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=2670&auto=format&fit=crop',
+        technologies: ['React', 'Web Engineering', 'RPA Showcase', 'SEO', 'Lead Capture'],
+        details: {
+            problem:
+                'Indian enterprise prospects required a dedicated regional portal highlighting local automation services, pricing context, and India-based support channels.',
+            solution:
+                'Designed and launched the OneOfficeAutomation (.in) website focused on automation services and streamlined contact workflows for clients across India.',
+            architecture:
+                'Lightweight, high-speed web architecture aligned with OneOfficeAutomation global branding while localized for Indian business workflows.',
+            impact:
+                'Provided a dedicated regional entry point for Indian enterprises seeking RPA, integration, and custom software delivery.'
+        },
+        metrics: [
+            { label: 'Region', value: 'India' },
+            { label: 'Focus', value: 'Services & Contact' },
+            { label: 'Platform', value: 'Web' }
+        ],
+        liveUrl: 'https://oneofficeautomation.in',
+        link: 'https://oneofficeautomation.in',
+        position: { x: '52%', y: '20%' }
+    },
+    {
+        id: 'thrive-automation-canada',
+        title: 'Thrive Automation (Canada)',
+        category: 'RPA & Automation',
+        description:
+            'RPA services engagement for a Canadian automation consultancy — end-to-end bot design, development, and production support for business processes.',
+        image:
+            'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=2670&auto=format&fit=crop',
+        technologies: ['RPA', 'Bot Design', 'Process Automation', 'Production Support', 'Workflows'],
+        details: {
+            problem:
+                'A Canadian automation consultancy needed reliable engineering capacity to design, build, and maintain production RPA bots for client business processes.',
+            solution:
+                'Delivered full-lifecycle RPA engineering — translating business process maps into resilient automated bots with ongoing monitoring and support.',
+            architecture:
+                'Modular RPA bot workflows built with exception handling, retry logic, and audit logging for enterprise business operations.',
+            impact:
+                'Accelerated client delivery timelines for Thrive Automation while ensuring high bot reliability in production.'
+        },
+        metrics: [
+            { label: 'Region', value: 'Canada' },
+            { label: 'Scope', value: 'Design to Support' },
+            { label: 'Engagement', value: 'RPA Services' }
+        ],
+        position: { x: '62%', y: '68%' }
+    },
+    {
+        id: 'openbots-rpa',
+        title: 'OpenBots',
+        category: 'RPA & Automation',
+        description:
+            'Automation delivery on the OpenBots RPA platform — custom process automation and software bot development without per-bot licensing overhead.',
+        image:
+            'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=2670&auto=format&fit=crop',
+        technologies: ['OpenBots', 'RPA', 'Process Automation', 'Bot Development', '.NET'],
+        details: {
+            problem:
+                'Businesses wanted scalable robotic process automation without restrictive enterprise licensing costs.',
+            solution:
+                'Built and deployed automated business workflows and custom software bots on the OpenBots RPA platform.',
+            architecture:
+                'OpenBots Studio & Server orchestration automating multi-step desktop, web, and document processing tasks.',
+            impact:
+                'Delivered cost-effective, scalable process automation that eliminated manual operational bottlenecks.'
+        },
+        metrics: [
+            { label: 'Platform', value: 'OpenBots' },
+            { label: 'Delivery', value: 'Process & Bots' },
+            { label: 'Automation', value: 'End-to-End' }
+        ],
+        position: { x: '12%', y: '40%' }
+    },
+    {
+        id: 'electroneek-rpa',
+        title: 'ElectroNeek',
+        category: 'RPA & Automation',
+        description:
+            'Automation delivery on the ElectroNeek RPA platform — building unattended and attended bots for repetitive office and data-entry workflows.',
+        image:
+            'https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=2670&auto=format&fit=crop',
+        technologies: ['ElectroNeek', 'RPA', 'Data Entry Bots', 'Office Automation', 'JavaScript'],
+        details: {
+            problem:
+                'Operations teams spent hours on repetitive office tasks, spreadsheet transfers, and manual data entry across disconnected applications.',
+            solution:
+                'Engineered ElectroNeek RPA bots to automate repetitive office routines, form filling, and high-volume data-entry workflows.',
+            architecture:
+                'ElectroNeek Studio Pro workflows combined with JavaScript scripting for resilient UI and API automation.',
+            impact:
+                'Dramatically reduced manual data-entry errors and freed staff from repetitive back-office tasks.'
+        },
+        metrics: [
+            { label: 'Platform', value: 'ElectroNeek' },
+            { label: 'Focus', value: 'Office & Data Entry' },
+            { label: 'Accuracy', value: '99%+' }
+        ],
+        position: { x: '48%', y: '54%' }
+    },
+    {
+        id: 'g1ant-rpa',
+        title: 'G1ANT',
+        category: 'RPA & Automation',
+        description:
+            'Automation delivery on the G1ANT RPA platform — custom bot development and seamless integration with legacy and modern business systems.',
+        image:
+            'https://images.unsplash.com/photo-1504639725590-34d0984388bd?q=80&w=2670&auto=format&fit=crop',
+        technologies: ['G1ANT', 'RPA', 'System Integration', 'Bot Development', 'APIs'],
+        details: {
+            problem:
+                'Legacy business systems lacked native APIs, making cross-system data synchronization slow and error-prone.',
+            solution:
+                'Developed custom G1ANT RPA bots to bridge desktop, web, and enterprise applications through automated UI and system-level integrations.',
+            architecture:
+                'G1ANT Robot scripts orchestrated with modular connectors for ERP, CRM, and internal business systems.',
+            impact:
+                'Enabled seamless cross-system integration and automated execution across previously siloed business tools.'
+        },
+        metrics: [
+            { label: 'Platform', value: 'G1ANT' },
+            { label: 'Capability', value: 'System Integration' },
+            { label: 'Execution', value: 'Automated' }
+        ],
+        position: { x: '84%', y: '14%' }
+    },
+    {
+        id: 'ecanarys-engagement',
+        title: 'eCanarys',
+        category: 'Enterprise IT & Automation',
+        description:
+            'Technology engagement with an Indian IT services company — providing specialized automation engineering and software delivery support.',
+        image:
+            'https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=2670&auto=format&fit=crop',
+        technologies: ['RPA', 'Software Delivery', 'Automation Engineering', 'Python', 'Enterprise IT'],
+        details: {
+            problem:
+                'An established Indian IT services provider needed specialized automation and engineering support to accelerate client software delivery.',
+            solution:
+                'Partnered on automation tooling, bot engineering, and full-stack software delivery support embedded within client project teams.',
+            architecture:
+                'Collaborative Agile delivery combining RPA workflows, backend scripts, and enterprise software engineering practices.',
+            impact:
+                'Strengthened delivery velocity and expanded automation capabilities across enterprise client engagements.'
+        },
+        metrics: [
+            { label: 'Partner', value: 'eCanarys' },
+            { label: 'Region', value: 'India' },
+            { label: 'Scope', value: 'Automation & Software' }
+        ],
+        position: { x: '26%', y: '82%' }
     }
 ];
 
