@@ -434,9 +434,9 @@ const Services = () => {
                             transition={{ duration: 0.7, delay: 1.2, ease: [0.22, 1, 0.36, 1] }}
                             className="text-white/40 text-lg md:text-xl leading-relaxed font-light mt-4 md:mt-0 md:pl-8 max-w-xl"
                         >
-                            I bridge the gap between{' '}
-                            <em className="text-white not-italic font-semibold">bleeding-edge AI research</em>{' '}
-                            and robust, scalable production systems.
+                            I turn{' '}
+                            <em className="text-white not-italic font-semibold">current AI research</em>{' '}
+                            into reliable, scalable software that people can use.
                         </motion.p>
                     </div>
                 </div>

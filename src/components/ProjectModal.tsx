@@ -78,7 +78,7 @@ const ProjectModal = ({ project, onClose, fromCard = false, onOpened, onImageRea
                     >
                         {/* Header */}
                         <div className="absolute top-0 left-0 right-0 z-50 flex justify-between items-center p-8 mix-blend-difference pointer-events-none">
-                            <span className="text-xs font-mono text-white uppercase tracking-[0.3em] block">NODE INSIGHT</span>
+                            <span className="text-xs font-mono text-white uppercase tracking-[0.3em] block">PROJECT DETAILS</span>
                             <button
                                 onClick={onClose}
                                 aria-label="Close project details"
@@ -122,11 +122,11 @@ const ProjectModal = ({ project, onClose, fromCard = false, onOpened, onImageRea
 
                                     <div className="grid grid-cols-1 gap-12">
                                         <div>
-                                            <h4 className="font-mono uppercase tracking-[0.2em] text-xs mb-4 text-gray-500 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-red-500" /> SYSTEM DEFICIENCY</h4>
+                                            <h4 className="font-mono uppercase tracking-[0.2em] text-xs mb-4 text-gray-500 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-red-500" /> THE PROBLEM</h4>
                                             <p className="text-gray-300 leading-relaxed font-light text-lg"><TypedText text={project.details.problem} delay={1.5} /></p>
                                         </div>
                                         <div>
-                                            <h4 className="font-mono uppercase tracking-[0.2em] text-xs mb-4 text-gray-500 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-green-500" /> IMPLEMENTED SOLUTION</h4>
+                                            <h4 className="font-mono uppercase tracking-[0.2em] text-xs mb-4 text-gray-500 flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-green-500" /> THE SOLUTION</h4>
                                             <p className="text-white leading-relaxed font-medium text-lg"><TypedText text={project.details.solution} delay={2} /></p>
                                         </div>
                                     </div>
@@ -154,7 +154,7 @@ const ProjectModal = ({ project, onClose, fromCard = false, onOpened, onImageRea
                                     </div>
 
                                     <div className="bg-white/5 p-8 border border-white/5">
-                                        <h5 className="font-mono text-xs mb-4 uppercase tracking-[0.2em] text-gray-500">ARCHITECTURE METADATA</h5>
+                                        <h5 className="font-mono text-xs mb-4 uppercase tracking-[0.2em] text-gray-500">ARCHITECTURE</h5>
                                         <p className="text-sm text-gray-400 leading-relaxed font-mono"><TypedText text={project.details.architecture} delay={1.5} /></p>
                                     </div>
 
@@ -188,7 +188,7 @@ const ProjectModal = ({ project, onClose, fromCard = false, onOpened, onImageRea
                                         {project.repo && (
                                             <Magnetic>
                                                 <a href={project.repo} target="_blank" rel="noopener noreferrer" className="inline-flex justify-center items-center gap-3 bg-transparent text-white border border-white/20 px-8 py-5 font-bold uppercase tracking-widest text-sm hover:bg-white/10 transition-colors w-full md:w-auto text-center">
-                                                    Access Source <ArrowUpRight className="w-5 h-5" />
+                                                    View Source Code <ArrowUpRight className="w-5 h-5" />
                                                 </a>
                                             </Magnetic>
                                         )}

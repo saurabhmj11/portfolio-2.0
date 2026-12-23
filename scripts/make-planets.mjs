@@ -48,6 +48,48 @@ function ramp(stops, t) {
     return A.map((v, j) => mix(v, B[j], k));
 }
 
+/** The Moon's seas as seen from Earth: [latitude, longitude, half height, half width], in degrees. */
+const SEAS = [
+    [34, -16, 17, 19],   // Imbrium
+    [27, 18, 10, 11],    // Serenitatis
+    [9, 31, 11, 14],     // Tranquillitatis
+    [17, 59, 6, 8.5],    // Crisium
+    [-6, 51, 11, 9],     // Fecunditatis
+    [-15, 35, 6, 6],     // Nectaris
+    [-20, -16, 10, 11],  // Nubium
+    [-24, -39, 7, 6.5],  // Humorum
+    [20, -56, 24, 13],   // Procellarum, north
+    [0, -47, 15, 16],    // Procellarum, south
+    [-9, -23, 7, 8],     // Cognitum
+    [57, -5, 3.5, 30],   // Frigoris
+    [15, 7, 3, 5],       // Vaporum
+    [45, -32, 5, 7],     // Sinus Iridum
+];
+const onMoon = (lat, lon) => {
+    const a = lat * Math.PI / 180, o = lon * Math.PI / 180;
+    return [Math.cos(a) * Math.sin(o), -Math.sin(a), Math.cos(a) * Math.cos(o)];
+};
+function seaAt([x, y, z], n) {
+    // Bend the outlines, coarsely then finely: lava filled whatever lowland it found.
+    const bend = k => (n.fbm(x * 3.2 + k, y * 3.2, z * 3.2, 5) - 0.5) * 26;
+    const rough = n.fbm(x * 9 + 2, y * 9, z * 9, 5) - 0.5;
+    const lat = Math.asin(clamp(-y, -1, 1)) * 180 / Math.PI + bend(3), lon = Math.atan2(x, z) * 180 / Math.PI + bend(8);
+    let deep = 0;
+    for (const [la, lo, h, w] of SEAS) {
+        const d = Math.hypot((lat - la) / h, (((lon - lo + 540) % 360) - 180) * Math.cos(lat * Math.PI / 180) / w);
+        deep = Math.max(deep, 1 - smooth(0.72, 1.22, d + rough * 0.9));
+    }
+    return deep;
+}
+
+/** Craters you can pick out from Earth: [latitude, longitude, radius in degrees, length of the bright rays]. */
+const NAMED = [
+    [-43, -11, 1.9, 34], [10, -20, 1.9, 13], [8, -38, 0.9, 10], [24, -47, 1, 6], [-9, 61, 2.4, 7], [52, -9, 1.9, 0], [-58, -14, 4, 0],
+    [-25, 60, 3, 0], [-9, -2, 2.8, 0], [-13, -3, 2, 0], [-18, -2, 1.7, 0], [-11, 26, 1.8, 3], [-13, 24, 1.8, 0], [-18, 23, 1.8, 0],
+    [-5, -68, 4, 0], [-18, -40, 1.9, 0], [32, 30, 1.6, 0], [50, 17, 1.6, 0], [47, 44, 1.5, 0], [30, -4, 1.4, 0], [-51, -39, 3.6, 0],
+    [-33, -9, 2.6, 0], [-42, 14, 2, 0], [-30, 8, 2, 0], [16, 47, 0.8, 9], [-21, 34, 1.9, 0], [-32, 54, 2, 0], [62, 50, 2, 0],
+].map(([lat, lon, r, rays]) => ({ c: onMoon(lat, lon), size: r * Math.PI / 180, rays: rays * Math.PI / 180 }));
+
 const SURFACES = {
     /** Pale ice world: violet seas under long white fractures. */
     ice: (n, [x, y, z]) => {
@@ -67,10 +109,14 @@ const SURFACES = {
         const c = ramp([[0.28, '#3c1712'], [0.45, '#8f3b22'], [0.58, '#c8683a'], [0.75, '#eaa56c']], h + (fine - 0.5) * 0.18);
         return c.map((v, i) => mix(v, [0.95, 0.92, 0.9][i], smooth(0.86, 0.93, -y + (fine - 0.5) * 0.2)));
     },
-    /** Grey moon: dark maria, bright highlands, craters from bump(). */
-    moon: (n, [x, y, z]) => {
-        const sea = n.fbm(x * 1.5 + 5, y * 1.5, z * 1.5), fine = n.fbm(x * 12, y * 12, z * 12);
-        return ramp([[0.32, '#4d5160'], [0.5, '#7f8494'], [0.62, '#b9bdc9'], [0.8, '#e6e8ee']], sea + (fine - 0.5) * 0.2);
+    /** Our Moon: its real seas, soft-edged, on bright highlands. */
+    moon: (n, P) => {
+        const [x, y, z] = P;
+        const rough = n.fbm(x * 5, y * 5, z * 5) - 0.5, fine = n.fbm(x * 16, y * 16, z * 16) - 0.5;
+        const sea = seaAt(P, n) * 0.92, patch = n.fbm(x * 2.2 + 5, y * 2.2, z * 2.2) - 0.5;
+        const land = ramp([[0, '#868a94'], [0.5, '#b4b7bf'], [1, '#e6e8ec']], 0.5 + rough * 1.1 + fine * 0.9);
+        const mare = ramp([[0, '#3f434d'], [0.5, '#5c606b'], [1, '#858993']], 0.45 + patch * 1.7 + rough * 0.6 + fine * 0.6);
+        return land.map((v, i) => mix(v, mare[i], sea));
     },
     /** Blue world: oceans, land and weather. */
     blue: (n, [x, y, z], bare = false) => {
@@ -86,10 +132,22 @@ const SURFACES = {
 
 function craters(seed) {
     const { cell } = noiseFrom(seed);
-    return Array.from({ length: 90 }, (_, i) => {
+    const small = Array.from({ length: 420 }, (_, i) => {
         const z = cell(i, 1, 0) * 2 - 1, a = cell(i, 2, 0) * Math.PI * 2, r = Math.sqrt(1 - z * z);
-        return { c: [r * Math.cos(a), r * Math.sin(a), z], size: 0.03 + 0.15 * cell(i, 3, 0) ** 4 };
-    });
+        return { c: [r * Math.cos(a), r * Math.sin(a), z], size: 0.008 + 0.03 * cell(i, 3, 0) ** 3, rays: 0 };
+    }).filter(({ c }) => seaAt(c, noiseFrom(seed)) < 0.3); // the seas are young and smooth
+    return [...NAMED, ...small];
+}
+
+/** Bright dust thrown out of a young crater, in streaks. */
+function raysAt(n, hole, P, d) {
+    if (!hole.rays || d > hole.rays) return 0;
+    const [x, y, z] = P, [a, b, c] = hole.c;
+    const flat = Math.hypot(a, c), east = (x * c - z * a) / flat, north = (y - b * (x * a + y * b + z * c)) / flat;
+    const angle = Math.atan2(north, east);
+    const streak = smooth(0.5, 0.68, n.fbm(Math.cos(angle) * 5 + a * 9, Math.sin(angle) * 5, 2, 3));
+    const k = d / hole.rays;
+    return (1 - k) * (k < 0.16 ? 1 : streak) * smooth(hole.size * 0.7, hole.size, d) * 0.55;
 }
 
 function paint({ size, surface, seed, light, air, glow, rings, tilt = 0, pits }) {
@@ -118,12 +176,14 @@ function paint({ size, surface, seed, light, air, glow, rings, tilt = 0, pits })
                 const P = [N[0] * ct + N[1] * st, -N[0] * st + N[1] * ct, N[2]];
                 let base = SURFACES[surface](n, P);
                 for (const h of holes) {
-                    const dist = Math.acos(clamp(h.c[0] * P[0] + h.c[1] * P[1] + h.c[2] * P[2], -1, 1)) / h.size;
+                    const close = h.c[0] * P[0] + h.c[1] * P[1] + h.c[2] * P[2];
+                    if (close < 0.98) continue;
+                    const dist = Math.acos(clamp(close, -1, 1)) / h.size;
                     if (dist > 1.25) continue;
                     // Bowl: the floor tips towards its centre, the rim away from it.
                     const slope = (dist < 1 ? dist * 0.9 : -(1.25 - dist) * 2.2);
                     N = N.map((c, i) => c - (h.c[i] - P[i]) / h.size * -slope * 0.55);
-                    base = base.map(c => c * (dist < 1 ? 0.88 : 1.06));
+                    base = base.map(c => c * (dist < 1 ? 0.96 : 1.03));
                 }
                 const lit = clamp(N[0] * L[0] + N[1] * L[1] + N[2] * L[2]);
                 let day = smooth(-0.02, 0.75, lit) * 1.05;
@@ -166,7 +226,7 @@ const PLANETS = {
     ice: { size: 900, wide: true, surface: 'ice', seed: 11, light: [0.1, -1, 0.25], air: '#a5b4fc', glow: 0.9 },
     ringed: { size: 760, surface: 'bands', seed: 5, light: [-0.8, -0.5, 0.55], air: '#f5d0a9', rings: true, tilt: -0.38 },
     rust: { size: 360, surface: 'rust', seed: 23, light: [-0.8, -0.55, 0.45], air: '#fdba74', glow: 0.5, tilt: 0.3 },
-    moon: { size: 640, surface: 'moon', seed: 7, light: [-0.85, -0.4, 0.4], air: '#cbd5e1', pits: true },
+    moon: { size: 640, wide: true, surface: 'moon', seed: 7, light: [-0.45, -0.2, 0.87], air: '#cbd5e1', pits: true },
     blue: { size: 1100, wide: true, surface: 'blue', seed: 42, light: [0.05, -1, 0.3], air: '#60a5fa', glow: 1, tilt: 0.35 },
 };
 
@@ -183,8 +243,11 @@ function details(surface, n, holes, P) {
     if (surface === 'rust') return [n.fbm(x * 2.6, y * 2.6, z * 2.6) * 0.7 + fine * 0.3, 0, 0];
     if (surface === 'moon') {
         let h = 0.5 + (fine - 0.5) * 0.22;
+        h -= seaAt(P, n) * 0.08;
         for (const c of holes) {
-            const d = Math.acos(clamp(c.c[0] * x + c.c[1] * y + c.c[2] * z, -1, 1)) / c.size;
+            const close = c.c[0] * x + c.c[1] * y + c.c[2] * z;
+            if (close < 0.98) continue;
+            const d = Math.acos(clamp(close, -1, 1)) / c.size;
             if (d > 1.5) continue;
             const deep = 0.35 * Math.sqrt(c.size / 0.18);
             h += d < 1 ? deep * (d * d * 1.35 - 1) : deep * 0.35 * (1 - smooth(1, 1.5, d));
@@ -211,8 +274,12 @@ function map({ surface, seed, pits }, width) {
         const P = [Math.sin(lat) * Math.sin(lon), -Math.cos(lat), Math.sin(lat) * Math.cos(lon)];
         let c = surface === 'blue' ? SURFACES.blue(n, P, true) : SURFACES[surface](n, P);
         for (const h of holes) {
-            const d = Math.acos(clamp(h.c[0] * P[0] + h.c[1] * P[1] + h.c[2] * P[2], -1, 1)) / h.size;
-            if (d < 1.25) c = c.map(v => v * (d < 1 ? 0.86 : 1.08));
+            const close = h.c[0] * P[0] + h.c[1] * P[1] + h.c[2] * P[2];
+            if (close < 0.8) continue;
+            const d = Math.acos(clamp(close, -1, 1));
+            const k = raysAt(n, h, P, d);
+            if (k) c = c.map(v => mix(v, 0.96, k));
+            if (d < h.size * 1.25) c = c.map(v => v * (d < h.size ? 0.96 : 1.03));
         }
         const more = details(surface, n, holes, P);
         const a = (j * width + i) * 3, b = ((j + height) * width + i) * 3;

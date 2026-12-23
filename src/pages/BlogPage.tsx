@@ -146,7 +146,7 @@ const BlogPage = () => {
             </SpaceLayer>
             <Seo
                 title="Research Log — Saurabh Lokhande"
-                description="Internal engineering notes, architectural decisions, and failure postmortems on AI and Software Engineering."
+                description="Engineering notes, architectural decisions and lessons from production, on AI and software engineering."
                 keywords="AI Blog, Software Engineering, Research Log, Saurabh Lokhande"
                 url="/blog"
             />

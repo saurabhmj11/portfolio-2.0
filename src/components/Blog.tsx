@@ -59,7 +59,7 @@ const Blog = () => {
                         transition={{ duration: 0.5 }}
                         className="font-mono text-[11px] md:text-xs text-white/65 uppercase tracking-[0.3em] mb-8"
                     >
-                        // Thought Leadership
+                        // Writing
                     </motion.p>
 
                     {/* Full-bleed oversized title */}
@@ -86,7 +86,7 @@ const Blog = () => {
                         className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 border-t border-white/10 pt-6 mt-8 pb-16"
                     >
                         <p className="text-white/35 text-base md:text-lg font-light max-w-lg leading-relaxed">
-                            Notes on building AI systems — architecture trade-offs, production insights, and failure postmortems.
+                            Notes on building AI systems — architecture trade-offs, production lessons, and what went wrong.
                         </p>
                         <Link
                             to="/blog"

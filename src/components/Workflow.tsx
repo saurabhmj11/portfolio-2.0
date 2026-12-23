@@ -150,7 +150,7 @@ const Workflow = () => {
             className="w-full relative isolate pt-32 pb-48 px-4 bg-transparent"
         >
             <SpaceLayer seed={6}>
-                <Planet name="rust" className="-left-10 top-10 w-32 md:left-[6%] md:top-24 md:w-44 opacity-90" />
+                <Planet name="rust" caption className="-left-10 top-10 w-32 md:left-[4%] md:top-16 md:w-44 opacity-90" />
             </SpaceLayer>
             {/* Header */}
             <div className="text-center mb-24 max-w-3xl mx-auto relative z-20">
@@ -161,7 +161,7 @@ const Workflow = () => {
                     How I Build
                 </h2>
                 <p className="mt-6 text-white/50 text-lg md:text-xl max-w-xl mx-auto font-light">
-                    A deterministic engineering loop transforming complex requirements into resilient, production-grade AI systems.
+                    Four steps that take an AI project from an unclear problem to a tested, documented system.
                 </p>
             </div>
 

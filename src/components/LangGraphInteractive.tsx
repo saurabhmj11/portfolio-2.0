@@ -19,7 +19,7 @@ interface AgentNode {
 }
 
 const NODES: AgentNode[] = [
-    { id: 'input', label: 'User Query', icon: MessageSquare, x: 50, y: 150, desc: "Receives raw complex goal" },
+    { id: 'input', label: 'User Query', icon: MessageSquare, x: 50, y: 150, desc: "Receives the question" },
     { id: 'planner', label: 'Planner Agent', icon: Brain, x: 250, y: 150, desc: "Decomposes task into DAG" },
     { id: 'searcher', label: 'Web Researcher', icon: Globe, x: 450, y: 50, desc: "Executes Serper/Tavily tools" },
     { id: 'analyser', label: 'Data Analyser', icon: Database, x: 450, y: 250, desc: "Queries Vector DB (FAISS)" },
@@ -121,13 +121,13 @@ const LangGraphInteractive = () => {
         addLog("[REVIEWER] Missing data detected. Triggering re-plan loop.");
         await delay(1000);
         setActiveNode('planner');
-        addLog("[PLANNER] Adjusting execution parameters...");
+        addLog("[PLANNER] Updating the plan...");
         await delay(1000);
 
         // Final Output
         setActiveEdges(['reviewer-output']);
         setActiveNode('output');
-        addLog("[OUTPUT] Delivering validated final synthesis.");
+        addLog("[OUTPUT] Returning the reviewed answer.");
         await delay(1500);
 
         setIsRunning(false);
@@ -137,12 +137,12 @@ const LangGraphInteractive = () => {
         return (
             <section className="relative isolate overflow-hidden bg-[#020202] pt-20 pb-24 md:py-20 px-4 border-t border-white/5" id="architecture">
                 <SpaceLayer seed={7}>
-                <Planet name="moon" drift={30} className="-right-12 -top-6 w-32 md:-right-16 md:top-10 md:w-[24rem] opacity-80" />
+                <Planet name="moon" caption drift={30} className="-right-12 -top-6 w-32 md:right-4 md:top-6 md:w-[21rem] opacity-80" />
             </SpaceLayer>
                 <div className="mb-12 text-center">
-                    <p className="font-mono text-[11px] md:text-xs text-cyan-500 uppercase tracking-[0.3em] mb-4">// System Architecture</p>
+                    <p className="font-mono text-[11px] md:text-xs text-cyan-500 uppercase tracking-[0.3em] mb-4">// Agent workflow demo</p>
                     <h2 className="text-4xl font-display font-black text-white uppercase leading-none">Agentic<br />Orchestration</h2>
-                    <p className="text-gray-400 mt-4 text-sm font-mono">LangGraph State Machine</p>
+                    <p className="text-gray-400 mt-4 text-sm font-mono">How a LangGraph workflow runs</p>
                 </div>
 
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-6 relative overflow-hidden">
@@ -168,7 +168,7 @@ const LangGraphInteractive = () => {
     return (
         <section className="min-h-screen bg-[#020202] py-32 relative isolate overflow-hidden flex flex-col items-center justify-center border-t border-white/5" id="architecture">
             <SpaceLayer seed={7}>
-                <Planet name="moon" drift={30} className="-right-12 -top-6 w-32 md:-right-16 md:top-10 md:w-[24rem] opacity-80" />
+                <Planet name="moon" caption drift={30} className="-right-12 -top-6 w-32 md:right-4 md:top-6 md:w-[21rem] opacity-80" />
             </SpaceLayer>
             {/* Background Noise */}
             <div className="noise-texture z-0 opacity-[0.03] mix-blend-screen" />
@@ -177,7 +177,7 @@ const LangGraphInteractive = () => {
                 <div className="text-center mb-16">
                     <ScrollReveal>
                         <p className="font-mono text-[11px] md:text-xs text-cyan-500 uppercase tracking-[0.3em] mb-4">
-                            <ScrambleText text="// System Architecture" />
+                            <ScrambleText text="// Agent workflow demo" />
                         </p>
                         <h2 className="text-[clamp(2.5rem,5vw,5rem)] font-display font-black leading-[0.9] tracking-tighter uppercase text-white mb-6">
                             Agentic<br />
@@ -186,7 +186,7 @@ const LangGraphInteractive = () => {
                             </span>
                         </h2>
                         <p className="text-gray-400 max-w-xl mx-auto font-mono text-sm leading-relaxed">
-                            Moving beyond naive prompt chains. Visualizing a deterministic, stateful multi-agent LangGraph execution featuring parallel tool-use and self-correction loops.
+                            A walkthrough of a LangGraph workflow: agents plan the task, gather web and internal data in parallel, review the result, and re-plan when something is missing.
                         </p>
                     </ScrollReveal>
                 </div>
@@ -198,7 +198,7 @@ const LangGraphInteractive = () => {
                         <div className="w-2 h-2 rounded-full bg-red-500" />
                         <div className="w-2 h-2 rounded-full bg-yellow-500" />
                         <div className="w-2 h-2 rounded-full bg-green-500" />
-                        <span className="ml-4 font-mono text-[10px] text-gray-500 tracking-widest uppercase">langgraph.live_trace</span>
+                        <span className="ml-4 font-mono text-[10px] text-gray-500 tracking-widest uppercase">LangGraph run</span>
                     </div>
 
                     <div className="absolute top-6 right-8">
@@ -303,7 +303,7 @@ const LangGraphInteractive = () => {
                         <AnimatePresence>
                             {logs.length === 0 && !isRunning && (
                                 <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-gray-600">
-                                    &gt; System Idle. Waiting for execution trigger...
+                                    &gt; Press Run Graph to start.
                                 </motion.p>
                             )}
                             {logs.map((log, i) => (

@@ -66,7 +66,7 @@ const AudioVisualizer = () => {
                     AI Director
                 </span>
                 <span className={`text-xs font-bold leading-none mt-1 transition-colors ${isPlaying && !isMuted ? 'text-cyan-400' : 'text-gray-600'}`}>
-                    {isMuted ? 'MUTED' : (isPlaying ? 'SPEAKING' : 'STANDBY')}
+                    {isMuted ? 'MUTED' : (isPlaying ? 'SPEAKING' : 'READY')}
                 </span>
             </div>
 

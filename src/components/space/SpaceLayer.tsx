@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { starTile } from '../../utils/starTile';
 import { mulberry32 } from '../../utils/random';
-import { animate, reachOf, type Globe, type Rocks, type WorldName } from './planetRenderer';
+import { phaseName } from '../../utils/sky';
+import { animate, reachOf, skyNow, type Globe, type Rocks, type WorldName } from './planetRenderer';
 import ice from '../../assets/space/ice.webp';
 import ringed from '../../assets/space/ringed.webp';
 import rust from '../../assets/space/rust.webp';
@@ -78,12 +79,23 @@ const SpaceLayer = ({ seed, stars = 0.8, children }: SpaceLayerProps) => {
 /** Canvas pixels per CSS pixel: sharp, but never more than a million to fill. */
 const density = (width: number, height: number) => Math.min(window.devicePixelRatio || 1, 1.75, Math.sqrt(1e6 / Math.max(1, width * height)));
 
+/** What the real one looks like at the moment. */
+const today = (name: WorldName) => {
+    const { moon, mars } = skyNow().sky;
+    if (name === 'moon') {
+        const phase = phaseName(moon);
+        return `The Moon today: ${phase.toLowerCase()}${phase.includes('eclipse') ? '' : `, ${Math.round(moon.lit * 100)}% lit`}`;
+    }
+    if (name === 'rust') return `Mars today: ${Math.round(mars.lit * 100)}% lit`;
+    return null;
+};
+
 /**
  * A globe turning on its axis, drifting slower than the page. Size and place it
  * with `className`. A still picture holds its place until the live one is ready,
  * and stays where there is no WebGL.
  */
-export const Planet = ({ name, className, drift = 70 }: { name: WorldName; className: string; drift?: number }) => {
+export const Planet = ({ name, className, drift = 70, caption = false }: { name: WorldName; className: string; drift?: number; caption?: boolean }) => {
     const box = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const reduced = useReducedMotion();
@@ -150,6 +162,8 @@ export const Planet = ({ name, className, drift = 70 }: { name: WorldName; class
             <motion.div className="relative w-full h-full" style={reduced || !drift ? undefined : { y }}>
                 <img src={PLANETS[name]} alt="" loading="lazy" decoding="async" draggable={false} className={`w-full h-full transition-opacity duration-700 ${live ? 'opacity-0' : ''}`} />
                 <canvas ref={canvasRef} className={`absolute max-w-none transition-opacity duration-700 ${live ? '' : 'opacity-0'}`} />
+                {/* The still has a fixed phase, so only the live globe gets a caption. */}
+                {caption && live && <p className="hidden md:block absolute top-full inset-x-0 text-center text-xs text-white/60 whitespace-nowrap">{today(name)}</p>}
             </motion.div>
         </div>
     );

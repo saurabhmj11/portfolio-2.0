@@ -25,10 +25,10 @@ const CommandPalette = () => {
 
     const commands: CommandItem[] = [
         // Navigation
-        { id: 'nav-home', title: 'Go to Home', description: 'Jump to the landing section', icon: <Zap className="w-4 h-4" />, category: 'Navigation', action: () => scrollToSection('#home') },
-        { id: 'nav-projects', title: 'View Projects', description: 'See the neural web of work', icon: <FileText className="w-4 h-4" />, category: 'Navigation', action: () => scrollToSection('#projects') },
-        { id: 'nav-about', title: 'Read Bio', description: 'About Saurabh and his mission', icon: <User className="w-4 h-4" />, category: 'Navigation', action: () => scrollToSection('#about') },
-        { id: 'nav-contact', title: 'Get in Touch', description: 'Initialize a new connection', icon: <Mail className="w-4 h-4" />, category: 'Navigation', action: () => scrollToSection('#contact') },
+        { id: 'nav-home', title: 'Go to Home', description: 'Back to the top', icon: <Zap className="w-4 h-4" />, category: 'Navigation', action: () => scrollToSection('#home') },
+        { id: 'nav-projects', title: 'View Projects', description: 'Browse selected work', icon: <FileText className="w-4 h-4" />, category: 'Navigation', action: () => scrollToSection('#projects') },
+        { id: 'nav-about', title: 'Read Bio', description: 'Background and experience', icon: <User className="w-4 h-4" />, category: 'Navigation', action: () => scrollToSection('#about') },
+        { id: 'nav-contact', title: 'Get in Touch', description: 'Send a message', icon: <Mail className="w-4 h-4" />, category: 'Navigation', action: () => scrollToSection('#contact') },
         
         // Projects (Dynamic from data)
         ...projectsData.map(p => ({
@@ -217,7 +217,7 @@ const CommandPalette = () => {
                             </div>
                             <div className="flex items-center gap-2 text-[10px] text-gray-500 font-mono">
                                 <kbd className="px-1.5 py-0.5 bg-white/5 border border-white/10 rounded">ENTER</kbd>
-                                <span>Execute</span>
+                                <span>Open</span>
                             </div>
                         </div>
                     </motion.div>

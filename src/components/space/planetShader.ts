@@ -40,6 +40,10 @@ uniform float uClouds;
 uniform float uGrain;     // detail added up close, where the map runs out of pixels
 uniform float uFlow;      // gas giants: bands slide past each other
 uniform float uRing;
+uniform float uAirless;   // the Moon: sharp shadows, and as bright at the edge as in the middle
+uniform float uEarthshine; // sunlight the Earth throws back onto the dark side
+uniform vec4  uShadow;    // the Earth's shadow: centre, then inner and outer radius, in globe radii
+uniform float uCorona;    // the Sun's air around the Moon in a solar eclipse
 uniform float uTexel;     // one map pixel, in turns
 uniform float uLod;       // coarser copies of the map for small globes, or they shimmer
 
@@ -92,8 +96,16 @@ void main() {
 
     float facing = dot(N, uLight);
     float day = smoothstep(-0.04, 0.72, dot(B, uLight)) * smoothstep(-0.12, 0.12, facing);
+    if (uAirless > 0.0) day = smoothstep(-0.02, 0.3, dot(B, uLight)) * smoothstep(-0.04, 0.05, facing);
     vec3 surface = base * (1.0 + grain * uGrain);
     vec3 light = vec3(day * 1.08);
+
+    // Eclipse: first the edge of the shadow, then sunlight bent red through the Earth's air.
+    float sd = length(q - uShadow.xy);
+    light *= mix(0.2, 1.0, smoothstep(uShadow.z, uShadow.w, sd));
+    vec3 blood = mix(vec3(0.3, 0.075, 0.03), vec3(0.75, 0.34, 0.2), pow(clamp(sd / uShadow.z, 0.0, 1.0), 4.0));
+    light = mix(light, blood * day, 1.0 - smoothstep(uShadow.z - 0.12, uShadow.z + 0.05, sd));
+    light += vec3(0.045, 0.055, 0.075) * uEarthshine;
 
     if (uClouds > 0.0) {
       vec2 cuv = uv - vec2(uCloudSpin, 0.0);
@@ -114,7 +126,8 @@ void main() {
 
     if (uRing > 0.0) {
       // Follow the light back through the ring plane.
-      float t = -dot(N, uAxisY) / dot(uLight, uAxisY);
+      float high = dot(uLight, uAxisY);
+      float t = abs(high) > 0.001 ? -dot(N, uAxisY) / high : -1.0;
       if (t > 0.0) light *= 1.0 - 0.75 * ringAt(length(N + t * uLight));
     }
 
@@ -136,6 +149,14 @@ void main() {
     float a = (exp(-h * 60.0) * 0.75 + exp(-h * 16.0) * 0.28) * side * uGlow * (1.0 - outc.a);
     a *= smoothstep(0.0, 0.03, 0.16 - h);
     outc += vec4(uAir * a, a * 0.6);
+  }
+
+  if (uCorona > 0.0 && d > 1.0 - px) {
+    vec2 dir = q / d;
+    float h = max(d - 1.0, 0.0);
+    float streams = 0.45 + 0.9 * noise(vec3(dir * 2.6, 1.0)) * (0.6 + 0.6 * noise(vec3(dir * 11.0, 4.0)));
+    float a = (exp(-h * 26.0) * 0.95 + exp(-h * 5.5) * 0.6 * streams) * (1.0 - smoothstep(0.2, 0.58, h)) * uCorona * (1.0 - outc.a);
+    outc += vec4(vec3(0.93, 0.96, 1.0) * a, a * 0.7);
   }
 
   if (uRing > 0.0) {

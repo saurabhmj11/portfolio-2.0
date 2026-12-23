@@ -9,6 +9,7 @@ import rustMap from '../../assets/space/rust-map.webp';
 import moonMap from '../../assets/space/moon-map.webp';
 import blueMap from '../../assets/space/blue-map.webp';
 import { axesFor, moonAt, unit, type Vec3 } from '../../utils/orbit';
+import { daylight, skyAt } from '../../utils/sky';
 import { FRAGMENT, ROCK_FRAGMENT, VERTEX } from './planetShader';
 
 interface World {
@@ -17,6 +18,8 @@ interface World {
     tilt: number;
     lean: number;
     light: Vec3;
+    /** The real body this is, lit and leaning as it looks from Earth now. */
+    real?: 'moon' | 'mars' | 'saturn' | 'earth';
     air: Vec3;
     glow: number;
     /** Seconds for one turn. */
@@ -35,23 +38,24 @@ interface World {
 export const WORLDS = {
     // The two horizons turn over their top edge, so the ground rolls towards you.
     ice: { map: iceMap, tilt: -1.25, lean: 0, light: [0.15, 1, 0.32], air: [0.65, 0.71, 0.99], glow: 0.9, day: 260, bump: 1.6, grain: 0.35 },
-    blue: { map: blueMap, tilt: -1.2, lean: 0, light: [-0.35, 1, 0.3], air: [0.38, 0.65, 0.98], glow: 1, day: 280, bump: 1.1, grain: 0.3, clouds: true },
+    blue: { map: blueMap, real: 'earth', tilt: -1.2, lean: 0, light: [-0.35, 1, 0.3], air: [0.38, 0.65, 0.98], glow: 1, day: 280, bump: 1.1, grain: 0.3, clouds: true },
     ringed: {
-        map: ringedMap, tilt: 0.38, lean: 0.27, light: [-0.8, 0.5, 0.55], air: [0.96, 0.82, 0.66], glow: 0.35, day: 46, bump: 0, flow: 0.004, ring: true, share: 0.5,
+        map: ringedMap, real: 'saturn', tilt: 0.38, lean: 0.27, light: [-0.8, 0.5, 0.55], air: [0.96, 0.82, 0.66], glow: 0.35, day: 46, bump: 0, flow: 0.004, ring: true, share: 0.5,
         moons: [{ far: 2.12, size: 0.085, lap: 34, start: 0.62 }, { far: 1.62, size: 0.05, lap: 21, start: 0.2 }],
     },
     rust: {
-        map: rustMap, tilt: 0.3, lean: 0.18, light: [-0.8, 0.55, 0.45], air: [0.99, 0.72, 0.45], glow: 0.55, day: 38, bump: 1.4,
+        map: rustMap, real: 'mars', tilt: 0.3, lean: 0.18, light: [-0.8, 0.55, 0.45], air: [0.99, 0.72, 0.45], glow: 0.55, day: 38, bump: 1.4,
         moons: [{ far: 1.42, size: 0.085, lap: 24, start: 0.55 }],
     },
-    moon: { map: moonMap, tilt: 0.12, lean: 0.08, light: [-0.85, 0.4, 0.4], air: [0.8, 0.84, 0.88], glow: 0, day: 90, bump: 2.4 },
+    moon: { map: moonMap, real: 'moon', tilt: 0, lean: 0, light: [-0.85, 0.4, 0.4], air: [0.8, 0.84, 0.88], glow: 0, day: 90, bump: 2.4 },
 } satisfies Record<string, World>;
 
 /** How much of its box a globe fills, and how far its air or moons reach beyond that. */
 export function reachOf(name: WorldName) {
     const world: World = WORLDS[name];
     const share = world.share ?? 0.86;
-    const far = Math.max(world.ring ? 2 : 1.17, ...(world.moons ?? []).map(m => m.far + m.size + 0.02));
+    // The Moon keeps room for the Sun's corona, for the days it covers the Sun.
+    const far = Math.max(world.ring ? 2 : name === 'moon' ? 1.6 : 1.17, ...(world.moons ?? []).map(m => m.far + m.size + 0.02));
     return { share, reach: share * far };
 }
 
@@ -85,6 +89,28 @@ export interface Rocks extends Subject {
 }
 
 const FRAME = 1000 / 30;
+
+/** `?sky=2028-12-31T16:52Z` shows another moment, such as an eclipse. */
+const asked = typeof window === 'undefined' ? NaN : Date.parse(new URLSearchParams(window.location.search).get('sky') ?? '');
+export const skyDate = () => Number.isNaN(asked) ? new Date() : new Date(asked);
+
+let seen = { minute: -1, sky: skyAt(new Date(0)), day: [0, 1, 0] as Vec3 };
+/** The sky now. It changes slowly, so once a minute is plenty. */
+export function skyNow() {
+    const minute = Math.floor(Date.now() / 60000);
+    if (minute !== seen.minute) seen = { minute, sky: skyAt(skyDate()), day: daylight(skyDate()) };
+    return seen;
+}
+
+/** How a world is lit and leans at the moment. */
+function poseOf(world: World): { light: Vec3; tilt: number; lean: number } {
+    const { sky, day } = skyNow();
+    if (world.real === 'earth') return { light: day, tilt: world.tilt, lean: world.lean };
+    if (!world.real) return world;
+    const look = sky[world.real];
+    // A ring seen exactly edge-on would vanish and divide by zero.
+    return world.ring && Math.abs(look.lean) < 0.035 ? { ...look, lean: look.lean < 0 ? -0.035 : 0.035 } : look;
+}
 
 interface Engine {
     draw(subject: Globe | Rocks, seconds: number): boolean;
@@ -131,6 +157,7 @@ function createEngine(): Engine | null {
             use: () => gl.useProgram(program),
             one: (name: string, v: number) => gl.uniform1f(at(name), v),
             two: (name: string, x: number, y: number) => gl.uniform2f(at(name), x, y),
+            four: (name: string, v: [number, number, number, number]) => gl.uniform4f(at(name), ...v),
             three: (name: string, v: readonly number[]) => gl.uniform3f(at(name), v[0], v[1], v[2]),
         };
     };
@@ -184,10 +211,11 @@ function createEngine(): Engine | null {
         return true;
     };
 
-    const sphere = (name: WorldName, x: number, y: number, radius: number, light: Vec3, spin: number, seconds: number) => {
+    const sphere = (name: WorldName, x: number, y: number, radius: number, pose: { light: Vec3; tilt: number; lean: number }, spin: number, seconds: number, ours = false) => {
         const w: World = WORLDS[name];
         const map = maps.get(name)!;
-        const { X, Y, Z } = axesFor(w.tilt, w.lean);
+        const { X, Y, Z } = axesFor(pose.tilt, pose.lean);
+        const moon = ours ? skyNow().sky.moon : null;
         const lod = Math.max(0, Math.log2(map.width / (Math.PI * 2 * radius)));
         planet.use();
         gl.bindTexture(gl.TEXTURE_2D, map.texture);
@@ -196,7 +224,7 @@ function createEngine(): Engine | null {
         planet.three('uAxisX', X);
         planet.three('uAxisY', Y);
         planet.three('uAxisZ', Z);
-        planet.three('uLight', unit(light));
+        planet.three('uLight', unit(pose.light));
         planet.three('uAir', w.air);
         planet.one('uGlow', w.glow);
         planet.one('uSpin', spin % 1);
@@ -207,6 +235,10 @@ function createEngine(): Engine | null {
         planet.one('uGrain', w.grain ?? 0);
         planet.one('uFlow', w.flow ?? 0);
         planet.one('uRing', w.ring ? 1 : 0);
+        planet.one('uAirless', w.glow ? 0 : 1);
+        planet.one('uEarthshine', moon ? 1 - moon.lit : 0);
+        planet.four('uShadow', moon ? [moon.shadow.x, moon.shadow.y, moon.shadow.umbra, moon.shadow.penumbra] : [99, 0, 1, 2]);
+        planet.one('uCorona', moon ? moon.solarEclipse : 0);
         planet.one('uTexel', 2 ** lod / map.width);
         planet.one('uLod', lod);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -218,12 +250,16 @@ function createEngine(): Engine | null {
         if (needed.map(ready).includes(false) || planet.state() !== 'ready') return false;
         return onto(globe, h => {
             const y = h - globe.y;
-            const { X, Z } = axesFor(world.tilt, world.lean);
+            const pose = poseOf(world);
+            const { X, Z } = axesFor(pose.tilt, pose.lean);
+            // The Moon always shows us the same face; everything else turns.
+            const ours = globe.world === 'moon';
+            const spin = ours ? -skyNow().sky.moon.facing : seconds / world.day + globe.push;
             const moons = (world.moons ?? []).map(m => ({ m, p: moonAt(X, Z, m.far, seconds / m.lap + m.start) }));
             const moon = ({ m, p }: (typeof moons)[number]) =>
-                sphere('moon', globe.x + p[0] * globe.radius, y + p[1] * globe.radius, m.size * globe.radius, world.light, seconds / m.lap, seconds);
+                sphere('moon', globe.x + p[0] * globe.radius, y + p[1] * globe.radius, m.size * globe.radius, pose, seconds / m.lap, seconds);
             moons.filter(({ p }) => p[2] < 0).forEach(moon);
-            sphere(globe.world, globe.x, y, globe.radius, world.light, seconds / world.day + globe.push, seconds);
+            sphere(globe.world, globe.x, y, globe.radius, pose, spin, seconds, ours);
             moons.filter(({ p }) => p[2] >= 0).forEach(moon);
         });
     };

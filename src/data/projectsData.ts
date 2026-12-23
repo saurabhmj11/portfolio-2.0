@@ -325,7 +325,7 @@ const projectsData: Project[] = [
     {
         id: 'hire-me-os',
         title: 'Hire Me OS 2.0',
-        category: 'Autonomous Career AI',
+        category: 'AI Job-Search Assistant',
         description:
             'Full-stack multi-tenant SaaS with a 6-block A–F evaluation engine, Autopilot 24/7 scheduler, Chrome extension, and Kanban pipeline — scans LinkedIn, Indeed & Glassdoor, tailors resumes, and auto-applies. The hosted demo is currently paused; the full source is public.',
         image:

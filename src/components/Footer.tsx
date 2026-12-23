@@ -389,7 +389,7 @@ const PredictiveSocialDock = () => {
 };
 
 // ─── 5. SystemStatusBar ─────────────────────────────────────────────────────────
-// Minimal anchoring bar: SYS_ID | STATUS | LOC + LIVE CLOCK
+// Minimal anchoring bar: name | availability | location + live clock
 
 const LiveClock = () => {
   const [time, setTime] = useState('');
@@ -415,14 +415,14 @@ const LiveClock = () => {
 const SystemStatusBar = () => {
   // Static on purpose: looking up each visitor's city sent their IP to a
   // third-party service on every page view.
-  const location = 'WARDHA, MH';
+  const location = 'Wardha, India';
 
   return (
     <div className="w-full border-t border-white/5 mt-4">
       <div className="container mx-auto max-w-7xl px-4 py-5 grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-0 items-center font-mono text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-gray-600">
         {/* Left Node */}
         <div className="text-center md:text-left">
-          SYS_ID: SAURABH_LOKHANDE // V_2026.1
+          © 2026 Saurabh Lokhande
         </div>
 
         {/* Center Node */}
@@ -431,12 +431,12 @@ const SystemStatusBar = () => {
             className="inline-block w-2 h-2 rounded-full bg-emerald-500"
             style={{ animation: 'statusPulse 2s ease-in-out infinite' }}
           />
-          <span className="text-gray-500">[ STATUS: DEPLOYMENT READY ]</span>
+          <span className="text-gray-500">Open to work</span>
         </div>
 
         {/* Right Node */}
         <div className="text-center md:text-right text-gray-600">
-          LOC: {location} // TIME: <LiveClock />
+          {location} · <LiveClock /> IST
         </div>
       </div>
       <style>{`

@@ -18,8 +18,8 @@ const Terminal = () => {
     useEffect(() => {
         if (!hasInitialized.current && logs.length === 0) {
             hasInitialized.current = true;
-            addLog("Initializing Neural Interface...", "system");
-            setTimeout(() => addLog("Saurabh's Core Systems [ONLINE]", "success"), 500);
+            addLog("Starting terminal...", "system");
+            setTimeout(() => addLog("Welcome to Saurabh's portfolio.", "success"), 500);
             setTimeout(() => addLog("Type 'help' for command list.", "info"), 800);
         }
     }, [addLog, logs.length]);
@@ -62,7 +62,7 @@ const Terminal = () => {
                 addLog("  projects  - List Gen AI Projects", "info");
                 addLog("  contact   - Show contact info", "info");
                 addLog("  clear     - Clear terminal", "info");
-                addLog("  status    - Check System Status", "info");
+                addLog("  status    - Show terminal status", "info");
                 addLog("  hack      - ???", "warning");
                 soundManager.playSuccess();
                 break;
@@ -94,7 +94,7 @@ const Terminal = () => {
                 setIsOpen(false);
                 break;
             case 'status':
-                addLog(`System Status: ${systemStatus}`, "system");
+                addLog(`Status: ${systemStatus}`, "system");
                 soundManager.playHover();
                 break;
             case 'hack':
@@ -113,8 +113,8 @@ const Terminal = () => {
                 break;
             case 'hire_me':
             case 'hire':
-                addLog("Initiating Hiring Protocol...", "success");
-                addLog("Thank you for your interest! Please email me immediately.", "success");
+                addLog("Glad to hear it!", "success");
+                addLog("Email me at saurabhmj11@gmail.com and I will get back to you.", "success");
                 soundManager.playSuccess();
                 break;
             default:
