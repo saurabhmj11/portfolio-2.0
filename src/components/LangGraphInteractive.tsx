@@ -5,6 +5,7 @@ import useIsMobile from '../hooks/useIsMobile';
 import ScrollReveal from './ScrollReveal';
 import ScrambleText from './ScrambleText';
 import GraphPackets from './GraphPackets';
+import SpaceLayer, { Planet } from './space/SpaceLayer';
 
 type NodeId = 'input' | 'planner' | 'searcher' | 'analyser' | 'reviewer' | 'output';
 
@@ -134,7 +135,10 @@ const LangGraphInteractive = () => {
 
     if (isMobile) {
         return (
-            <section className="bg-[#020202] pt-20 pb-24 md:py-20 px-4 border-t border-white/5" id="architecture">
+            <section className="relative isolate overflow-hidden bg-[#020202] pt-20 pb-24 md:py-20 px-4 border-t border-white/5" id="architecture">
+                <SpaceLayer seed={7}>
+                <Planet name="moon" drift={30} className="-right-12 -top-6 w-32 md:-right-16 md:top-10 md:w-[24rem] opacity-80" />
+            </SpaceLayer>
                 <div className="mb-12 text-center">
                     <p className="font-mono text-[11px] md:text-xs text-cyan-500 uppercase tracking-[0.3em] mb-4">// System Architecture</p>
                     <h2 className="text-4xl font-display font-black text-white uppercase leading-none">Agentic<br />Orchestration</h2>
@@ -162,7 +166,10 @@ const LangGraphInteractive = () => {
     }
 
     return (
-        <section className="min-h-screen bg-[#020202] py-32 relative overflow-hidden flex flex-col items-center justify-center border-t border-white/5" id="architecture">
+        <section className="min-h-screen bg-[#020202] py-32 relative isolate overflow-hidden flex flex-col items-center justify-center border-t border-white/5" id="architecture">
+            <SpaceLayer seed={7}>
+                <Planet name="moon" drift={30} className="-right-12 -top-6 w-32 md:-right-16 md:top-10 md:w-[24rem] opacity-80" />
+            </SpaceLayer>
             {/* Background Noise */}
             <div className="noise-texture z-0 opacity-[0.03] mix-blend-screen" />
 

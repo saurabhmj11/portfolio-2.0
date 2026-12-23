@@ -3,6 +3,7 @@ import { motion, useInView } from 'framer-motion';
 import useIsMobile from '../hooks/useIsMobile';
 import { Brain, Code, Cpu, Globe, Rocket, Zap } from 'lucide-react';
 import Card3DTilt from './Card3DTilt';
+import SpaceLayer, { Planet } from './space/SpaceLayer';
 
 // ─── Generative Backgrounds ────────────────────────────────────────────────
 
@@ -384,7 +385,10 @@ const Services = () => {
     };
 
     return (
-        <section id="services" className="bg-transparent text-white relative overflow-hidden">
+        <section id="services" className="bg-transparent text-white relative isolate overflow-hidden">
+            <SpaceLayer seed={5}>
+                <Planet name="ringed" drift={24} className="-right-8 top-12 w-40 md:-right-8 md:-top-8 md:w-80 lg:w-[22rem] opacity-90" />
+            </SpaceLayer>
 
             {/* Subtle ambient glow */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full bg-white/[0.02] blur-[100px] pointer-events-none" />

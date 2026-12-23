@@ -286,4 +286,159 @@ a, button, [role="button"] {
 #home {
   opacity: 1 !important;
 }
-
+
+/* ─── Space layers behind the sections ────────────────────────────────────── */
+/* Everything here is opacity or transform only, and stops while off screen.  */
+.space-star {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 14%, currentColor 26%, transparent 70%);
+  animation: space-twinkle 5s ease-in-out infinite;
+}
+
+/* Air-free or not, a star that flickers unevenly reads as alive. */
+.space-star-flicker {
+  animation-name: space-flicker;
+}
+
+/* The brightest few flare into four points. */
+.space-star-flare {
+  width: 22px;
+  height: 22px;
+  margin: -8px;
+  border-radius: 0;
+  background:
+    radial-gradient(circle, #fff 0 5%, currentColor 9%, transparent 24%),
+    radial-gradient(ellipse 50% 3.5% at center, currentColor, transparent),
+    radial-gradient(ellipse 3.5% 50% at center, currentColor, transparent);
+  animation-name: space-flare;
+}
+
+.space-plough {
+  animation: space-plough 4s ease-in-out infinite;
+}
+
+.space-shooting {
+  position: absolute;
+  width: 110px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fff, rgb(191 219 254 / 0.6) 18%, transparent);
+  opacity: 0;
+  transform: rotate(-32deg);
+  animation: space-shooting 13s linear infinite;
+}
+
+.space-drift {
+  position: absolute;
+  left: 0;
+  right: 0;
+  animation: space-drift 34s linear infinite;
+}
+
+.space-comet {
+  width: 190px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fff, rgb(125 211 252 / 0.7) 12%, transparent);
+  opacity: 0;
+}
+
+.space-comet::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 25%, rgb(125 211 252 / 0.6) 45%, transparent 72%);
+}
+
+[data-near='true'] > .space-comet {
+  animation: space-comet 2.6s cubic-bezier(0.3, 0.1, 0.6, 1) 0.9s both;
+}
+
+.space-satellite {
+  left: 0;
+  right: 0;
+  animation: space-satellite 48s linear infinite;
+}
+
+.space-satellite svg {
+  rotate: -14deg;
+}
+
+.space-beacon {
+  animation: space-beacon 2.4s steps(1) infinite;
+}
+
+[data-near='false'] * {
+  animation-play-state: paused;
+}
+
+@keyframes space-twinkle {
+  0%, 100% { opacity: 0.12; }
+  50% { opacity: 1; }
+}
+
+@keyframes space-flicker {
+  0%, 100% { opacity: 0.9; }
+  12% { opacity: 0.25; }
+  20% { opacity: 1; }
+  46% { opacity: 0.55; }
+  55% { opacity: 0.05; }
+  63% { opacity: 0.95; }
+  82% { opacity: 0.4; }
+}
+
+@keyframes space-flare {
+  0%, 100% { opacity: 0.2; transform: scale(0.5); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes space-plough {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes space-shooting {
+  0% { opacity: 0; transform: rotate(-32deg) translateX(0); }
+  1% { opacity: 1; }
+  5% { opacity: 0.7; }
+  7%, 100% { opacity: 0; transform: rotate(-32deg) translateX(-420px); }
+}
+
+@keyframes space-drift {
+  from { transform: translate(-200px, 60px); }
+  to { transform: translate(100%, -60px); }
+}
+
+@keyframes space-comet {
+  0% { opacity: 0; transform: rotate(-24deg) translateX(0); }
+  15% { opacity: 1; }
+  70% { opacity: 0.8; }
+  100% { opacity: 0; transform: rotate(-24deg) translateX(-620px); }
+}
+
+@keyframes space-satellite {
+  from { transform: translate(-100px, 30px); }
+  to { transform: translate(100%, -10px); }
+}
+
+@keyframes space-beacon {
+  0%, 82% { opacity: 0.15; }
+  83%, 100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .space-layer * { animation: none !important; }
+  .space-shooting { display: none; }
+  .space-satellite { transform: translate(72%, 0); }
+}
+
+@media print {
+  .space-layer { display: none; }
+}

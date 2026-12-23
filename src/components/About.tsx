@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { profileLqip } from '../assets/profileLqip';
 import projectsData from '../data/projectsData';
+import SpaceLayer, { Planet } from './space/SpaceLayer';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -254,9 +255,14 @@ const AboutDesktop = () => {
 
       <section
         ref={sectionRef}
-        className="relative w-full h-screen bg-transparent flex justify-center items-center"
+        className="relative isolate w-full h-screen bg-transparent flex justify-center items-center"
         style={{ perspective: '1200px' }}
       >
+        {/* The horizon of an ice world, low enough to leave the bio clear */}
+        <SpaceLayer seed={3}>
+          <Planet name="ice" drift={0} className="left-1/2 -translate-x-1/2 w-[max(150vw,900px)] top-[calc(84%-0.07*max(150vw,900px))] opacity-80" />
+        </SpaceLayer>
+
         {/* Scattered headline characters layer — full screen, behind everything */}
         <div
           ref={headlineRef}

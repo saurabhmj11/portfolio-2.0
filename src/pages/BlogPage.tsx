@@ -6,6 +6,7 @@ import Seo from '../components/Seo';
 import ScrambleText from '../components/ScrambleText';
 
 import postsData from '../data/posts.json';
+import SpaceLayer, { Asteroids, Comet } from '../components/space/SpaceLayer';
 
 interface PostData {
     status: string;
@@ -138,7 +139,11 @@ const BlogPage = () => {
     const marqueeItems = [...tags, 'Engineering', 'Production AI', 'Architecture', 'Research', 'LLMs', 'Systems'];
 
     return (
-        <div className="min-h-screen bg-[#020202] text-white">
+        <div className="relative isolate min-h-screen bg-[#020202] text-white">
+            <SpaceLayer seed={11}>
+                <Comet className="right-[4%] top-32" />
+                <Asteroids seed={11} />
+            </SpaceLayer>
             <Seo
                 title="Research Log — Saurabh Lokhande"
                 description="Internal engineering notes, architectural decisions, and failure postmortems on AI and Software Engineering."

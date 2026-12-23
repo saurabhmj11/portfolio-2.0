@@ -465,7 +465,7 @@ const parsed = extractJSON(rawOutput);
             architecture:
                 'Responsive React frontend integrated with a custom CMS backend, payment gateway, customer account portal, and role-based admin dashboard for schedules, bookings, content, and reporting.',
             impact:
-                'Streamlined studio operations in Doha end-to-end — automating class bookings, membership billing, and operational reporting while elevating customer experience.'
+                'Class bookings, memberships, online payments and reporting are handled in one system, with an admin panel for the studio team.'
         },
         metrics: [
             { label: 'Location', value: 'Doha, QA' },
@@ -492,7 +492,7 @@ const parsed = extractJSON(rawOutput);
             architecture:
                 'Modern responsive React application optimized for fast mobile and desktop performance, SEO discoverability, and seamless lead capture.',
             impact:
-                'Established a professional digital storefront in Qatar that simplifies service discovery and accelerates inbound project enquiries.'
+                'Clients can browse the company\'s services and past projects, and send an enquiry from the site.'
         },
         metrics: [
             { label: 'Region', value: 'Qatar' },
@@ -546,7 +546,7 @@ const parsed = extractJSON(rawOutput);
             architecture:
                 'Modular RPA bot workflows built with exception handling, retry logic, and audit logging for enterprise business operations.',
             impact:
-                'Accelerated client delivery timelines for Thrive Automation while ensuring high bot reliability in production.'
+                'Gave the consultancy engineering capacity across bot design, development and production support.'
         },
         metrics: [
             { label: 'Region', value: 'Canada' },
@@ -572,7 +572,7 @@ const parsed = extractJSON(rawOutput);
             architecture:
                 'OpenBots Studio & Server orchestration automating multi-step desktop, web, and document processing tasks.',
             impact:
-                'Delivered cost-effective, scalable process automation that eliminated manual operational bottlenecks.'
+                'Bots carry out multi-step desktop, web and document tasks that were previously done by hand.'
         },
         metrics: [
             { label: 'Platform', value: 'OpenBots' },
@@ -598,12 +598,12 @@ const parsed = extractJSON(rawOutput);
             architecture:
                 'ElectroNeek Studio Pro workflows combined with JavaScript scripting for resilient UI and API automation.',
             impact:
-                'Dramatically reduced manual data-entry errors and freed staff from repetitive back-office tasks.'
+                'Bots take over repetitive form filling, spreadsheet transfers and data entry.'
         },
         metrics: [
             { label: 'Platform', value: 'ElectroNeek' },
             { label: 'Focus', value: 'Office & Data Entry' },
-            { label: 'Accuracy', value: '99%+' }
+            { label: 'Bots', value: 'Attended + Unattended' }
         ],
         position: { x: '48%', y: '54%' }
     },
@@ -624,7 +624,7 @@ const parsed = extractJSON(rawOutput);
             architecture:
                 'G1ANT Robot scripts orchestrated with modular connectors for ERP, CRM, and internal business systems.',
             impact:
-                'Enabled seamless cross-system integration and automated execution across previously siloed business tools.'
+                'Bots move data between business systems that have no native APIs.'
         },
         metrics: [
             { label: 'Platform', value: 'G1ANT' },
@@ -650,7 +650,7 @@ const parsed = extractJSON(rawOutput);
             architecture:
                 'Collaborative Agile delivery combining RPA workflows, backend scripts, and enterprise software engineering practices.',
             impact:
-                'Strengthened delivery velocity and expanded automation capabilities across enterprise client engagements.'
+                'Added automation and software engineering support to client project teams.'
         },
         metrics: [
             { label: 'Partner', value: 'eCanarys' },

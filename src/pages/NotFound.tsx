@@ -4,12 +4,18 @@ import { motion } from 'framer-motion';
 import { Canvas } from '@react-three/fiber';
 import { Home } from 'lucide-react';
 import Seo from '../components/Seo';
+import SpaceLayer, { Asteroids, Comet, Planet } from '../components/space/SpaceLayer';
 // Lazy load to avoid circular dependencies or heavy initial load
 const Robot3D = React.lazy(() => import('../components/Robot3D'));
 
 const NotFound = () => {
     return (
-        <div className="min-h-screen bg-off-white dark:bg-[#050505] flex flex-col items-center justify-center p-4 relative overflow-hidden text-primary-text dark:text-white">
+        <div className="min-h-screen bg-off-white dark:bg-[#050505] flex flex-col items-center justify-center p-4 relative isolate overflow-hidden text-primary-text dark:text-white">
+            <SpaceLayer seed={14}>
+                <Planet name="moon" drift={0} className="-left-24 -bottom-24 w-72 md:-left-20 md:-bottom-32 md:w-[32rem] opacity-80" />
+                <Comet className="right-[6%] top-24" />
+                <Asteroids seed={14} />
+            </SpaceLayer>
             <Seo title="Page not found" description="This page does not exist." noindex />
 
             {/* Background elements */}

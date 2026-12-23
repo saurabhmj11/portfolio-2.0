@@ -11,6 +11,7 @@ import OptimizedImage from './OptimizedImage';
 import ProjectModal from './ProjectModal';
 import RagJourney from './journey/RagJourney';
 import projectsData, { type Project } from '../data/projectsData';
+import SpaceLayer, { Asteroids } from './space/SpaceLayer';
 
 const PROJECT_FILTERS = [
     { id: 'all', label: 'All' },
@@ -73,6 +74,7 @@ const Projects = () => {
 
     return (
         <section ref={ref} id="projects" className="relative z-10 w-full bg-background">
+            <SpaceLayer seed={1}><Asteroids seed={1} count={5} /></SpaceLayer>
 
             {/* Heading */}
             <div className="max-w-7xl mx-auto px-6 md:px-12 pt-24 md:pt-32 pb-10 md:pb-16">

@@ -5,6 +5,7 @@ import { ArrowUpRight } from 'lucide-react';
 import ScrambleText from './ScrambleText';
 
 import postsData from '../data/posts.json';
+import SpaceLayer, { Asteroids, Comet } from './space/SpaceLayer';
 
 const MotionLink = motion.create(Link);
 
@@ -38,6 +39,10 @@ const Blog = () => {
 
     return (
         <section id="insights" className="bg-[#020202] text-white relative z-10 overflow-hidden">
+            <SpaceLayer seed={8}>
+                <Comet className="right-[4%] top-24 md:top-28" />
+                <Asteroids seed={8} />
+            </SpaceLayer>
 
             {/* Top border accent */}
             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />

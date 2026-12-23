@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform, useInView, MotionValue } from 'framer-motion';
+import SpaceLayer, { Planet } from './space/SpaceLayer';
 
 interface Step {
     num: string;
@@ -146,8 +147,11 @@ const Workflow = () => {
         <section
             ref={containerRef}
             id="workflow"
-            className="w-full relative pt-32 pb-48 px-4 bg-transparent"
+            className="w-full relative isolate pt-32 pb-48 px-4 bg-transparent"
         >
+            <SpaceLayer seed={6}>
+                <Planet name="rust" className="-left-10 top-10 w-32 md:left-[6%] md:top-24 md:w-44 opacity-90" />
+            </SpaceLayer>
             {/* Header */}
             <div className="text-center mb-24 max-w-3xl mx-auto relative z-20">
                 <p className="font-mono text-[11px] md:text-xs uppercase tracking-[0.3em] text-white/65 mb-4">

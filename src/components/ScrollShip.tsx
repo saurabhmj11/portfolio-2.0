@@ -10,6 +10,8 @@ interface ScrollShipProps {
 const WIDTH = 46;
 const HEIGHT = 22;
 const OVERLAP = 11;
+/** Keeps the flame clear of the left edge of the screen. */
+const FLAME_ROOM = 16;
 /** The bar's gradient stretches with it, so its tip is always this pink. */
 const TIP_COLOR = '#ec4899';
 
@@ -20,7 +22,8 @@ const TURN_AT = 0.004;
 /**
  * A mini spaceship riding the tip of the scroll progress bar. It matches
  * the colour of the tip, burns harder the faster you scroll and turns
- * around when you scroll back up. At the very top it's hidden, ready to launch.
+ * around when you scroll back up. Near the top, while the bar is too short to
+ * carry it, it's hidden.
  */
 const ScrollShip = ({ progress }: ScrollShipProps) => {
     const hullId = useId();
@@ -28,8 +31,8 @@ const ScrollShip = ({ progress }: ScrollShipProps) => {
 
     // The rail is as wide as the bar, so % here means the same distance as the bar's tip.
     const transform = useTransform(progress, p =>
-        `translateX(clamp(0px, ${(p * 100).toFixed(3)}% - ${OVERLAP}px, 100% - ${WIDTH}px))`);
-    const opacity = useTransform(progress, [0.002, 0.012], [0, 1]);
+        `translateX(clamp(${FLAME_ROOM}px, ${(p * 100).toFixed(3)}% - ${OVERLAP}px, 100% - ${WIDTH}px))`);
+    const opacity = useTransform(progress, [0.02, 0.035], [0, 1]);
 
     const velocity = useVelocity(progress);
     const burn = useSpring(useTransform(velocity, v => Math.min(1, Math.abs(v) / FULL_BURN)), { stiffness: 160, damping: 24 });

@@ -14,6 +14,9 @@ vi.mock('../Magnetic', () => ({
     default: ({ children }: { children: React.ReactNode }) => <div data-testid="magnetic-mock">{children}</div>
 }));
 
+// The sky behind the footer is decoration and leans on framer-motion hooks
+vi.mock('../space/SpaceLayer', () => ({ default: () => null, Planet: () => null }));
+
 // Mock framer-motion to avoid complex animation handling in tests
 type MotionDivProps = {
     children?: React.ReactNode;

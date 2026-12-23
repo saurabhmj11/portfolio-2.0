@@ -7,6 +7,7 @@ import { useAudioDirector } from '../context/AudioContext';
 import ScrambleText from './ScrambleText';
 
 import useIsMobile from '../hooks/useIsMobile';
+import SpaceLayer, { Satellite } from './space/SpaceLayer';
 
 const ContactVortex3D = lazy(() => import('./ContactVortex3D'));
 
@@ -303,6 +304,9 @@ const Contact = () => {
 
   return (
     <section ref={ref} className="py-20 md:py-32 bg-black text-white relative z-10 overflow-hidden" id="contact">
+      <SpaceLayer seed={9}>
+        <Satellite className="bottom-10 md:bottom-12" />
+      </SpaceLayer>
 
       {/* Background atmosphere */}
       <div className="absolute top-0 left-0 w-full h-full opacity-20 pointer-events-none z-0">
@@ -507,4 +511,4 @@ const Contact = () => {
   );
 };
 
-export default Contact;
+export default Contact;

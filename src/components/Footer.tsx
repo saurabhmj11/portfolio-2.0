@@ -5,6 +5,7 @@ import Magnetic from './Magnetic';
 import { Link } from 'react-router-dom';
 import ScrollReveal from './ScrollReveal';
 import useIsMobile from '../hooks/useIsMobile';
+import SpaceLayer, { Planet } from './space/SpaceLayer';
 
 // ─── 1. AtmosphericLatentSpace ──────────────────────────────────────────────────
 // Moody, glowing neural-network latent space background.
@@ -453,6 +454,12 @@ const SystemStatusBar = () => {
 const Footer = () => {
   return (
     <footer className="relative bg-[#050505] text-white overflow-hidden z-50">
+      {/* Arrival: a blue world on the horizon */}
+      <SpaceLayer seed={10}>
+        <Planet name="blue" drift={24} className="left-1/2 -translate-x-1/2 w-[max(130vw,1000px)] top-[calc(80%-0.07*max(130vw,1000px))] md:top-[calc(64%-0.07*max(130vw,1000px))] opacity-90" />
+        {/* Night falls towards the bottom, so the links stay readable */}
+        <div className="hidden md:block absolute inset-x-0 bottom-0 top-[64%] bg-gradient-to-b from-transparent via-[#050505]/85 via-[38%] to-[#050505]" />
+      </SpaceLayer>
       {/* 1. Background atmosphere */}
       <AtmosphericLatentSpace />
 

@@ -16,6 +16,10 @@ const BREAK_TIME = 0.95;
 const MEND_TIME = 0.5;
 /** The ship never crosses the screen faster than this many seconds, however hard the page is flung. */
 const FASTEST_FLIGHT = 0.45;
+/** Past this share of the flight the ship finishes it alone, instead of hanging under the menu bar when scrolling stops. */
+export const COMMIT = 0.6;
+/** Seconds a whole flight would take at the speed it finishes with. */
+const FINISH_FLIGHT = 1.1;
 /** Seconds the blast takes to travel one screen-width along a line. */
 export const BLAST_TRAVEL = 0.5;
 
@@ -28,6 +32,17 @@ export function follow(head: number, target: number, flight: number, dt: number)
     if (Math.abs(gap) < 0.3) return target;
     const most = (flight / FASTEST_FLIGHT) * dt;
     return head + Math.max(-most, Math.min(most, gap * (1 - Math.exp(-16 * dt))));
+}
+
+/** Where the flight is heading for a page at `scroll`: along with it, or all the way once committed. */
+export const destination = (scroll: number, flight: number, end: number): number =>
+    scroll >= flight * COMMIT ? end : scroll;
+
+/** One frame of flight: follow the page, and once committed never slower than the finishing speed. */
+export function fly(head: number, scroll: number, flight: number, end: number, dt: number): number {
+    const next = follow(head, Math.min(scroll, end), flight, dt);
+    if (destination(scroll, flight, end) !== end) return next;
+    return Math.min(end, Math.max(next, head + (flight / FINISH_FLIGHT) * dt));
 }
 
 /**

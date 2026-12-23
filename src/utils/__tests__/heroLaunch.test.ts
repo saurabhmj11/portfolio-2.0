@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { breakClock, FLIGHT, flightFor, follow, glowBehind, holdUntilSeen, MIN_FLIGHT, shardPose, shatter, shipView, shipY, strikeScroll } from '../heroLaunch';
+import { breakClock, FLIGHT, flightFor, fly, follow, glowBehind, holdUntilSeen, MIN_FLIGHT, shardPose, shatter, shipView, shipY, strikeScroll } from '../heroLaunch';
 
 const area = (t: [number, number][]) =>
     Math.abs((t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[2][0] - t[0][0]) * (t[1][1] - t[0][1])) / 2;
@@ -55,6 +55,17 @@ describe('hero launch', () => {
         // A letter far from the ship waits its turn.
         expect(breakClock(-0.2, true, 0.1, 0.2)).toBeLessThan(0);
         expect(breakClock(0.5, false, 5, 0.2)).toBe(-0.2);
+    });
+
+    it('finishes the flight alone once committed, and comes back when scrolled up', () => {
+        const run = (head: number, scroll: number) => {
+            for (let i = 0; i < 180; i++) head = fly(head, scroll, 500, 520, 1 / 60);
+            return head;
+        };
+        expect(run(0, 200)).toBe(200); // stops early: hovers with the page
+        expect(run(0, 310)).toBe(520); // stops late: flies off
+        expect(run(520, 200)).toBe(200);
+        expect(run(520, 0)).toBe(0);
     });
 
     it('waits for lines below the fold, without breaking them out of order', () => {

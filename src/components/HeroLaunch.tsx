@@ -2,7 +2,7 @@ import { useEffect, useRef, type RefObject } from 'react';
 import { cancelFrame, frame } from 'framer-motion';
 import gsap from 'gsap';
 import useIsMobile from '../hooks/useIsMobile';
-import { breakClock, follow, shipView, smooth } from '../utils/heroLaunch';
+import { breakClock, destination, fly, shipView, smooth } from '../utils/heroLaunch';
 import {
     buildScene, createDots, drawLaunch, lineBroken, paintLetters, shipInView, shipLight, shipPixels,
     type Dots, type LaunchScene, type Moment,
@@ -165,10 +165,11 @@ const HeroLaunch = ({ hero, content, headline, ready, idle }: HeroLaunchProps) =
                 // The browser may drop a canvas under memory pressure: fall back to the real text.
                 if (ctx.isContextLost?.() || scene.sheet.getContext('2d')?.isContextLost?.()) return showText();
 
-                const target = scroll <= START ? 0 : Math.min(scroll, scene.end);
+                const page = scroll <= START ? 0 : scroll;
+                const target = Math.min(destination(page, scene.flight, scene.end), scene.end);
                 const all = letters();
                 const unseen = box.bottom <= 0;
-                head = unseen ? scene.end : follow(head, target, scene.flight, dt);
+                head = unseen ? scene.end : fly(head, page, scene.flight, scene.end, dt);
                 for (const l of all) l.broken = unseen ? 1 : breakClock(l.broken, head > 0 && head >= l.strike, dt, l.wait);
 
                 if (head <= 0 && all.every(l => l.broken <= 0)) {
@@ -302,7 +303,7 @@ const HeroLaunch = ({ hero, content, headline, ready, idle }: HeroLaunchProps) =
                 if (!readyRef.current) return;
                 const { top, bottom } = heroEl.getBoundingClientRect();
                 if (!scene && (bottom <= 0 || top >= -START)) return;
-                if (scene && spent && -top >= scene.end) return;
+                if (scene && spent && destination(-top, scene.flight, scene.end) >= scene.end) return;
                 spent = false;
                 loadNow();
                 start();

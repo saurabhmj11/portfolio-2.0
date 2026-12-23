@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { motion, useInView, animate, AnimationPlaybackControls } from 'framer-motion';
 import CareerWire from './CareerWire';
+import SpaceLayer, { Asteroids } from './space/SpaceLayer';
 
 // ─── Data ──────────────────────────────────────────────────────────────────────
 const ROLES = [
@@ -441,7 +442,8 @@ const Sep = ({ accent }: { accent: string }) => (
 
 // ─── Main Export ───────────────────────────────────────────────────────────────
 const Experience = () => (
-  <section id="experience" className="relative bg-[#030712] py-24 md:py-32 overflow-hidden">
+  <section id="experience" className="relative isolate bg-[#030712] py-24 md:py-32 overflow-hidden">
+    <SpaceLayer seed={2}><Asteroids seed={2} count={4} /></SpaceLayer>
     {/* Scanlines */}
     <div
       className="absolute inset-0 pointer-events-none opacity-[0.018]"

@@ -17,7 +17,7 @@ describe('parseMetric / formatMetric', () => {
     });
 
     it('returns null for non-numeric metrics', () => {
-        for (const raw of ['Yes', 'Optimized', 'Auto', 'Web']) expect(parseMetric(raw)).toBeNull();
+        for (const raw of ['Yes', 'Optimized', 'Auto', 'Web', 'G1ANT']) expect(parseMetric(raw)).toBeNull();
     });
 
     it('round-trips: the final frame reads exactly like the source', () => {

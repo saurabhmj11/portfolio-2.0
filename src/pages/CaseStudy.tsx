@@ -13,6 +13,8 @@ import OptimizedImage from '../components/OptimizedImage';
 import AnimatedTopology from '../components/AnimatedTopology';
 import projectsData, { LEGACY_PROJECT_IDS, type Project } from '../data/projectsData';
 import { parseMetric, formatMetric, type ParsedMetric } from '../utils/metrics';
+import { fitTitle } from '../utils/fitTitle';
+import SpaceLayer from '../components/space/SpaceLayer';
 
 // Register once at module scope (never inside a component body).
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -32,7 +34,9 @@ const Metric = ({ value, label }: { value: string; label: string }) => {
             <span className="sr-only">{`${label}: ${value}`}</span>
             <span
                 aria-hidden="true"
-                className="cs-metric block text-4xl md:text-6xl font-display font-black text-white tracking-tight tabular-nums"
+                className={`cs-metric block font-display font-black text-white tracking-tight tabular-nums ${
+                    parsed ? 'text-4xl md:text-6xl' : 'text-2xl leading-tight' // words need room; numbers can shout
+                }`}
                 data-metric={parsed ? JSON.stringify(parsed) : undefined}
                 data-final={value}
             >
@@ -49,11 +53,14 @@ const Metric = ({ value, label }: { value: string; label: string }) => {
 
 interface SectionDef { id: string; label: string; show: boolean }
 
+/** "In numbers" only when there are numbers. */
+const metricsTitle = (p: Project) => (p.metrics.some(m => parseMetric(m.value)) ? 'In numbers' : 'At a glance');
+
 function sectionsFor(p: Project): SectionDef[] {
     const hasLinks = Boolean(p.liveUrl || p.link || p.repo || p.demoVideo || p.links?.length);
     return [
         { id: 'challenge', label: 'Challenge', show: Boolean(p.details.problem) },
-        { id: 'results', label: 'In numbers', show: p.metrics.length > 0 },
+        { id: 'results', label: metricsTitle(p), show: p.metrics.length > 0 },
         { id: 'evaluation', label: 'Evaluation', show: Boolean(p.evaluation?.tables.length) },
         { id: 'approach', label: 'Approach', show: Boolean(p.details.solution) },
         { id: 'architecture', label: 'Architecture', show: Boolean(p.details.architecture || p.topology || p.codeHighlight) },
@@ -273,11 +280,13 @@ const CaseStudyView = ({ project }: { project: Project }) => {
         el.focus({ preventScroll: true });
     };
 
-    const titleWords = project.title.split(' ');
+    const title = fitTitle(project.title, 'clamp(2.75rem, 9vw, 8rem)');
+    const titleWords = title.text.split(' ');
     const liveUrl = project.liveUrl ?? project.link;
 
     return (
-        <article ref={root} className="bg-[#020202] text-white min-h-screen">
+        <article ref={root} className="relative isolate bg-[#020202] text-white min-h-screen">
+            <SpaceLayer seed={13} stars={0.55} />
             <Seo
                 title={`${project.title} — Case Study`}
                 description={project.description}
@@ -303,7 +312,7 @@ const CaseStudyView = ({ project }: { project: Project }) => {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#020202] via-[#020202]/30 to-transparent" aria-hidden="true" />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#020202]/50 to-transparent" aria-hidden="true" />
 
-                <motion.div style={prefersReduced ? undefined : { opacity: heroOpacity }} className="absolute inset-0 flex flex-col justify-end p-6 md:p-16 z-10">
+                <motion.div style={prefersReduced ? undefined : { opacity: heroOpacity }} className="absolute inset-0 flex flex-col justify-end p-6 md:p-16 z-10 [container-type:inline-size]">
                     <Link
                         to="/#projects"
                         className="cs-hero-meta absolute top-24 left-6 md:top-28 md:left-16 flex items-center gap-2 text-sm font-mono uppercase tracking-[0.2em] text-gray-300 hover:text-white transition-colors group"
@@ -315,7 +324,7 @@ const CaseStudyView = ({ project }: { project: Project }) => {
                     <span className="cs-hero-meta text-xs font-mono text-cyan-300/90 uppercase tracking-[0.3em] mb-5">
                         Case study · {project.category}{project.status === 'concept' ? ' · Concept' : ''}
                     </span>
-                    <h1 className="text-[clamp(2.75rem,9vw,8rem)] font-display font-black uppercase leading-[0.9] tracking-tighter">
+                    <h1 style={{ fontSize: title.fontSize }} className="text-[clamp(2.75rem,9vw,8rem)] font-display font-black uppercase leading-[0.9] tracking-tighter">
                         {titleWords.map((w, i) => (
                             <React.Fragment key={i}>
                                 <span className="inline-block overflow-hidden align-bottom pb-[0.08em]">
@@ -370,7 +379,7 @@ const CaseStudyView = ({ project }: { project: Project }) => {
 
                     {indexOf('results') >= 0 && (
                         <section id="results" tabIndex={-1} className="focus:outline-none py-16 md:py-20 scroll-mt-24">
-                            <SectionHeading index={indexOf('results')} eyebrow="Facts & figures" title="In numbers" accent="text-gray-300" />
+                            <SectionHeading index={indexOf('results')} eyebrow="Facts & figures" title={metricsTitle(project)} accent="text-gray-300" />
                             <div
                                 className={`grid grid-cols-1 gap-px bg-white/10 border border-white/10 ${
                                     project.metrics.length === 2 ? 'sm:grid-cols-2'

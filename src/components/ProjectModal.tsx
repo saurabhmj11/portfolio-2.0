@@ -8,6 +8,8 @@ import Magnetic from './Magnetic';
 import OptimizedImage from './OptimizedImage';
 import TypedText from './TypedText';
 import type { Project } from '../data/projectsData';
+import { parseMetric } from '../utils/metrics';
+import { fitTitle } from '../utils/fitTitle';
 
 interface ProjectModalProps {
     project: Project | null;
@@ -100,19 +102,19 @@ const ProjectModal = ({ project, onClose, fromCard = false, onOpened, onImageRea
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-r from-transparent to-[#0a0a0a] hidden md:block" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] to-transparent block md:hidden" />
-                                <div className="absolute bottom-8 left-8 right-8 z-10 md:hidden mix-blend-difference">
-                                    <h3 className="text-5xl font-display font-black tracking-tighter text-white uppercase leading-[0.9]"><TypedText text={project.title} delay={0.6} /></h3>
+                                <div className="absolute bottom-8 left-8 right-8 z-10 md:hidden mix-blend-difference [container-type:inline-size]">
+                                    <h3 style={{ fontSize: fitTitle(project.title, '3rem').fontSize }} className="text-5xl font-display font-black tracking-tighter text-white uppercase leading-[0.9]"><TypedText text={fitTitle(project.title, '3rem').text} delay={0.6} /></h3>
                                 </div>
                             </div>
 
                             {/* Details */}
                             <div data-lenis-prevent data-modal-details className="w-full md:w-1/2 h-full overflow-y-auto p-8 md:p-16 custom-scrollbar bg-[#0a0a0a] z-10">
-                                <div className="hidden md:block mb-16">
+                                <div className="hidden md:block mb-16 [container-type:inline-size]">
                                     <span className="text-xs font-mono text-gray-500 uppercase tracking-[0.3em] mb-4 block">
                                         // CATEGORY: {project.category}
                                         {project.status === 'concept' && <span className="ml-3 text-amber-200">· Concept (no public repo or demo yet)</span>}
                                     </span>
-                                    <h3 className="text-7xl font-display font-black tracking-tighter text-white uppercase leading-[0.85]"><TypedText text={project.title} delay={0.6} /></h3>
+                                    <h3 style={{ fontSize: fitTitle(project.title, '4.5rem').fontSize }} className="text-7xl font-display font-black tracking-tighter text-white uppercase leading-[0.85]"><TypedText text={fitTitle(project.title, '4.5rem').text} delay={0.6} /></h3>
                                 </div>
 
                                 <div data-modal-rows className="space-y-16">
@@ -130,10 +132,10 @@ const ProjectModal = ({ project, onClose, fromCard = false, onOpened, onImageRea
                                     </div>
 
                                     {project.metrics.length > 0 && (
-                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
+                                        <div className="grid grid-cols-[repeat(auto-fit,minmax(9.25rem,1fr))] gap-6">
                                             {project.metrics.map(m => (
                                                 <div key={m.label} className="border-l border-white/10 pl-4">
-                                                    <span className="block text-3xl font-display font-black text-white">{m.value}</span>
+                                                    <span className={`block font-display font-black text-white ${parseMetric(m.value) ? 'text-3xl' : 'text-lg leading-tight'}`}>{m.value}</span>
                                                     <span className="block text-[10px] font-mono uppercase tracking-[0.2em] text-gray-500 mt-1">{m.label}</span>
                                                 </div>
                                             ))}

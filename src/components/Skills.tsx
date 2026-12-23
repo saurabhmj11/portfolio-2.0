@@ -6,6 +6,7 @@ import ScrollReveal from './ScrollReveal';
 import ScrambleText from './ScrambleText';
 import Card3DTilt from './Card3DTilt';
 import projectsData from '../data/projectsData';
+import SpaceLayer, { Asteroids, Constellation } from './space/SpaceLayer';
 
 // ─── Tech Stack Data ──────────────────────────────────────────────────────────
 const STACK = [
@@ -123,9 +124,13 @@ const Skills = () => {
     return (
         <section
             ref={ref}
-            className="py-20 md:py-32 bg-[#050505] text-white relative overflow-hidden"
+            className="py-20 md:py-32 bg-[#050505] text-white relative isolate overflow-hidden"
             id="skills"
         >
+            <SpaceLayer seed={4}>
+                <Constellation className="top-4 -right-12 w-48 md:top-28 md:right-[5%] md:w-72" />
+                <Asteroids seed={4} />
+            </SpaceLayer>
 
             {/* Background atmosphere */}
             <div className="absolute inset-0 pointer-events-none">

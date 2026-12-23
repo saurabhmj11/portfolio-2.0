@@ -9,6 +9,7 @@ import { motion } from 'framer-motion';
 import postsData from '../data/posts.json';
 import Seo from '../components/Seo';
 import ScrambleText from '../components/ScrambleText';
+import SpaceLayer from '../components/space/SpaceLayer';
 
 interface PostData {
     slug: string;
@@ -59,7 +60,8 @@ const BlogPostPage = () => {
             />
 
             {/* ── HERO HEADER ── */}
-            <header className="relative pt-28 pb-0 overflow-hidden border-b border-white/10">
+            <header className="relative isolate pt-28 pb-0 overflow-hidden border-b border-white/10">
+                <SpaceLayer seed={12} />
 
                 {/* Subtle grid */}
                 <div
