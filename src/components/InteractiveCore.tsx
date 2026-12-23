@@ -335,6 +335,9 @@ const CodeFragment = ({ text, radius, speed, offset, tiltX, tiltZ }: {
 
     }, [text])
 
+    // Free the GPU texture when this fragment unmounts or its word changes.
+    useEffect(() => () => texture.dispose(), [texture])
+
     return (
         <group ref={orbitRef}>
             <group ref={textRef}>
@@ -476,6 +479,9 @@ const BurstFragment = ({ text, velocity, startTime }: BurstParticle) => {
         return tex
 
     }, [text])
+
+    // Free the GPU texture when this fragment unmounts or its word changes.
+    useEffect(() => () => texture.dispose(), [texture])
 
     useFrame((state) => {
 
@@ -656,10 +662,10 @@ const Scene = () => {
                 {shockwaves.map((t: number, i: number) => (
                     <ShockwaveRing key={`sw-${i}-${t}`} startTime={t} />
                 ))}
-                {bursts.map((burst, bi) =>
+                {bursts.map((burst) =>
                     burst.particles.map((p, pi) => (
                         <BurstFragment
-                            key={`burst-${bi}-${pi}`}
+                            key={`burst-${burst.time}-${pi}`}
                             text={p.text}
                             velocity={p.velocity}
                             startTime={p.startTime}

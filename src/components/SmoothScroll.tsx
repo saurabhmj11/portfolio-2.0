@@ -3,6 +3,7 @@ import { ReactLenis } from 'lenis/react';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { setActiveLenis } from '../utils/scrollToSection';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,8 +17,9 @@ interface SmoothScrollProps {
 interface LenisHandle {
     scroll: number;
     raf: (time: number) => void;
-    scrollTo: (target: number | string | HTMLElement, opts?: { immediate?: boolean }) => void;
+    scrollTo: (target: number | string | HTMLElement, opts?: { immediate?: boolean; offset?: number }) => void;
     on: (event: string, cb: () => void) => void;
+    off: (event: string, cb: () => void) => void;
 }
 
 interface ReactLenisRef {
@@ -56,107 +58,76 @@ const SmoothScroll: React.FC<SmoothScrollProps> = ({ children }) => {
         };
     }, [useLenis]);
 
-    // ── ScrollerProxy: tell GSAP where the scroll position lives ────────────
-    // On desktop this is Lenis; on mobile GSAP reads window directly (default).
+    // ── Lenis → ScrollTrigger sync ──────────────────────────────────────────
+    // Lenis runs in `root` mode, so the real scroll position is native window
+    // scroll. No scrollerProxy is needed: ScrollTrigger reads window directly
+    // and pins with its default position:fixed (no transform lag on touch,
+    // scrollbar drag or keyboard scrolling).
     useEffect(() => {
         if (!useLenis) {
-            // Mobile: ensure GSAP uses native window scroll (clear any proxy)
+            // Reduced motion: GSAP uses native window scroll
             ScrollTrigger.clearScrollMemory();
             ScrollTrigger.refresh();
             return;
         }
 
+        let lenis: LenisHandle | null | undefined = null;
         const timeout = setTimeout(() => {
-            const lenis = (lenisRef.current as ReactLenisRef | null)?.lenis;
+            lenis = (lenisRef.current as ReactLenisRef | null)?.lenis;
             if (!lenis) return;
 
-            ScrollTrigger.scrollerProxy(document.documentElement, {
-                scrollTop(value?: number) {
-                    if (value !== undefined) {
-                        lenis.scrollTo(value, { immediate: true });
-                    }
-                    return lenis.scroll;
-                },
-                getBoundingClientRect() {
-                    return { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight };
-                },
-                pinType: 'transform',
-            });
-
             lenis.on('scroll', ScrollTrigger.update);
+            setActiveLenis(lenis);
             ScrollTrigger.refresh();
         }, 100);
 
-        // ── Debounced resize → ScrollTrigger.refresh() ──────────────────────
-        // Calling refresh() on every 'resize' event forces a full layout
-        // recalculation (reflow) each pixel the user drags the window edge.
-        // Debouncing to 250 ms means the reflow fires at most once per resize.
+        // ── Debounced refreshes ─────────────────────────────────────────────
+        // Window resize: only width changes need a manual refresh. Height-only
+        // resizes (mobile URL bar showing/hiding) would make the pin jump, and
+        // ScrollTrigger already handles real viewport resizes itself.
         let resizeTimer: ReturnType<typeof setTimeout>;
-        const onResize = () => {
+        const scheduleRefresh = (delay: number) => {
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(() => {
                 ScrollTrigger.refresh();
-            }, 250);
+            }, delay);
+        };
+        let lastWidth = window.innerWidth;
+        const onResize = () => {
+            if (window.innerWidth === lastWidth) return;
+            lastWidth = window.innerWidth;
+            scheduleRefresh(250);
         };
         window.addEventListener('resize', onResize, { passive: true });
 
-        // Also watch for DOM height changes (e.g. from React.lazy components mounting)
+        // Document height changes (lazy sections mounting one by one): wait
+        // until the height settles so the mounts share a single refresh
+        // instead of re-measuring every trigger after each section.
+        let lastHeight = document.body.offsetHeight;
         const resizeObserver = new ResizeObserver(() => {
-            onResize();
+            const h = document.body.offsetHeight;
+            if (h === lastHeight) return;
+            lastHeight = h;
+            scheduleRefresh(700);
         });
         resizeObserver.observe(document.body);
 
+        // Web fonts change text metrics; refresh once they're ready.
+        let cancelled = false;
+        document.fonts?.ready.then(() => {
+            if (!cancelled) scheduleRefresh(250);
+        });
+
         return () => {
+            cancelled = true;
             clearTimeout(timeout);
+            clearTimeout(resizeTimer);
             window.removeEventListener('resize', onResize);
             resizeObserver.disconnect();
+            lenis?.off('scroll', ScrollTrigger.update);
+            setActiveLenis(null);
         };
     }, [useLenis]);
-
-    // ── Section Ambient Color Morphing ──────────────────────────────────────
-    // Each section can declare data-ambient-hue="<number>" to set a scroll-driven
-    // background hue that smoothly transitions via a CSS variable on <html>.
-    useEffect(() => {
-        // Inject base CSS transition on the root once
-        const root = document.documentElement;
-        root.style.setProperty('--ambient-hue', '230');
-        root.style.setProperty('--ambient-sat', '15%');
-        root.style.setProperty('--ambient-lit', '4%');
-
-        // Wait for DOM to settle
-        const timer = setTimeout(() => {
-            const sections = Array.from(
-                document.querySelectorAll<HTMLElement>('[data-ambient-hue]')
-            );
-            if (!sections.length) return;
-
-            const triggers = sections.map(section => {
-                const hue = section.dataset.ambientHue ?? '230';
-                const sat = section.dataset.ambientSat ?? '15%';
-                const lit = section.dataset.ambientLit ?? '4%';
-
-                return ScrollTrigger.create({
-                    trigger: section,
-                    start: 'top 60%',
-                    end: 'bottom 40%',
-                    onEnter: () => {
-                        root.style.setProperty('--ambient-hue', hue);
-                        root.style.setProperty('--ambient-sat', sat);
-                        root.style.setProperty('--ambient-lit', lit);
-                    },
-                    onEnterBack: () => {
-                        root.style.setProperty('--ambient-hue', hue);
-                        root.style.setProperty('--ambient-sat', sat);
-                        root.style.setProperty('--ambient-lit', lit);
-                    },
-                });
-            });
-
-            return () => triggers.forEach(t => t.kill());
-        }, 600);
-
-        return () => clearTimeout(timer);
-    }, []);
 
     if (!useLenis) {
         // Mobile / reduced-motion: plain wrapper, GSAP ScrollTrigger still active

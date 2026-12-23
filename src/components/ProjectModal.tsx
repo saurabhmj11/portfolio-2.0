@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ArrowUpRight, ArrowRight, PlayCircle } from 'lucide-react';
@@ -30,7 +31,7 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
         };
     }, [project, onClose]);
 
-    return (
+    return createPortal(
         <AnimatePresence>
             {project && (
                 <motion.div
@@ -86,7 +87,7 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                             </div>
 
                             {/* Details */}
-                            <div className="w-full md:w-1/2 h-full overflow-y-auto p-8 md:p-16 custom-scrollbar bg-[#0a0a0a] z-10">
+                            <div data-lenis-prevent className="w-full md:w-1/2 h-full overflow-y-auto p-8 md:p-16 custom-scrollbar bg-[#0a0a0a] z-10">
                                 <div className="hidden md:block mb-16">
                                     <span className="text-xs font-mono text-gray-500 uppercase tracking-[0.3em] mb-4 block">
                                         // CATEGORY: {project.category}
@@ -177,7 +178,8 @@ const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                     </motion.div>
                 </motion.div>
             )}
-        </AnimatePresence>
+        </AnimatePresence>,
+        document.body
     );
 };
 

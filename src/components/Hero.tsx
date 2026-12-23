@@ -1,5 +1,5 @@
 
-import React, { useRef, Suspense, useEffect } from 'react';
+import React, { useRef, Suspense, useEffect, useState } from 'react';
 import { motion, useScroll, useTransform, MotionStyle } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -12,6 +12,7 @@ import HackerText from './HackerText';
 import useIsMobile from '../hooks/useIsMobile';
 import { prefersReducedMotion, useIdleReady } from '../hooks/useIdleReady';
 import { scrollToSection } from '../utils/scrollToSection';
+import { useIntroDone } from '../utils/introSignal';
 
 const InteractiveCore = React.lazy(() => import('./InteractiveCore'));
 
@@ -33,6 +34,27 @@ const Hero = () => {
     const [inViewRef, inView] = useInView({ threshold: 0.1 });
 
     const [coreInViewRef, coreInView] = useInView({ threshold: 0, rootMargin: "200px" });
+    // Mount the WebGL core once and keep it: InteractiveCore pauses its own
+    // render loop off-screen, so unmounting only forces a costly rebuild.
+    const [coreMounted, setCoreMounted] = useState(false);
+    useEffect(() => {
+        if (coreInView) setCoreMounted(true);
+    }, [coreInView]);
+
+    // Entrances wait for the preloader to lift so they're actually seen.
+    const introDone = useIntroDone();
+
+    // Don't keep decoding the background video while the hero is off screen.
+    const videoRef = useRef<HTMLVideoElement>(null);
+    useEffect(() => {
+        const v = videoRef.current;
+        if (!v) return;
+        if (inView) {
+            v.play().catch(() => { /* autoplay blocked: stays on first frame */ });
+        } else {
+            v.pause();
+        }
+    }, [inView, idle, isMobile]);
 
     // Merge refs for Framer Motion scroll and Intersection Observer
     const setRefs = React.useCallback(
@@ -57,6 +79,7 @@ const Hero = () => {
     const videoOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
 
     useEffect(() => {
+        if (!introDone && !prefersReducedMotion()) return;
         const ctx = gsap.context(() => {
             if (prefersReducedMotion()) {
                 gsap.set(['.hero-intro', '.hero-connector', '.hero-cta'], { opacity: 1, clearProps: 'transform' });
@@ -84,7 +107,7 @@ const Hero = () => {
         }, containerRef);
 
         return () => ctx.revert();
-    }, []);
+    }, [introDone]);
 
     return (
         <section
@@ -102,11 +125,13 @@ const Hero = () => {
                     style={{ opacity: videoOpacity }}
                 >
                     <video
+                        ref={videoRef}
                         src="/hero-video.webm"
                         autoPlay
                         muted
                         loop
                         playsInline
+                        preload="metadata"
                         className="absolute inset-0 w-full h-full object-cover scale-105"
                         style={{ filter: 'brightness(0.35) saturate(1.4)' }}
                         aria-hidden="true"
@@ -125,7 +150,7 @@ const Hero = () => {
             <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background/90 z-[2]" />
 
             {/* 3D Components — Desktop only, behind text (z-20), text is z-40 */}
-            {!isMobile && idle && coreInView && !prefersReducedMotion() ? (
+            {!isMobile && idle && coreMounted && !prefersReducedMotion() ? (
                 <div className="absolute inset-0 z-[3] pointer-events-auto mix-blend-screen overflow-hidden">
                     <Suspense fallback={null}>
                         <InteractiveCore />
@@ -143,7 +168,7 @@ const Hero = () => {
                 {/* ── Open to Work badge ── */}
                 <motion.div
                     initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: -20 }}
                     transition={{ delay: 0.2, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                     className="flex items-center gap-2.5 px-4 py-2 mb-6 rounded-full border border-green-500/30 bg-green-500/5 backdrop-blur-sm pointer-events-auto"
                 >
@@ -173,7 +198,7 @@ const Hero = () => {
 
                     {/* Row 2: ENGINEER & (Outlined) */}
                     <div className="flex flex-col md:flex-row items-center justify-center md:justify-end relative z-0 w-full md:pr-[10%] mt-4 md:-mt-4">
-                        <TextReveal fade={false} el="div" className="text-[clamp(3.5rem,11.5vw,12rem)] text-outline-strong mix-blend-screen text-center md:text-right leading-none" delay={0.15}>
+                        <TextReveal fade={false} el="div" className="text-[clamp(3.5rem,11.5vw,12rem)] text-outline-strong mix-blend-screen text-center md:text-right leading-none" delay={0.15} play={introDone}>
                             ENGINEER
                         </TextReveal>
                         <span className="hero-connector font-serif italic text-4xl md:text-7xl text-blue-400 opacity-0 normal-case tracking-normal mt-2 md:mt-0 md:mb-6 md:ml-4">
@@ -183,10 +208,10 @@ const Hero = () => {
 
                     {/* Row 3: SOFTWARE DEVELOPER */}
                     <div className="flex flex-col items-center md:items-start relative z-20 w-full md:pl-[20%] mt-4 md:-mt-8">
-                        <TextReveal fade={false} el="div" className="text-[clamp(1.8rem,10vw,9rem)] text-center md:text-left leading-none" delay={0.25}>
+                        <TextReveal fade={false} el="div" className="text-[clamp(1.8rem,10vw,9rem)] text-center md:text-left leading-none" delay={0.25} play={introDone}>
                             SOFTWARE
                         </TextReveal>
-                        <TextReveal fade={false} el="div" className="text-[clamp(1.8rem,10vw,9rem)] text-center md:text-left leading-[0.85]" delay={0.35}>
+                        <TextReveal fade={false} el="div" className="text-[clamp(1.8rem,10vw,9rem)] text-center md:text-left leading-[0.85]" delay={0.35} play={introDone}>
                             DEVELOPER
                         </TextReveal>
                     </div>
@@ -203,7 +228,7 @@ const Hero = () => {
                         </span>
                     </p>
 
-                    <div className="hero-cta flex flex-col sm:flex-row gap-3 sm:gap-6 items-center pointer-events-auto">
+                    <div className="hero-cta opacity-0 flex flex-col sm:flex-row gap-3 sm:gap-6 items-center pointer-events-auto">
                         <Magnetic>
                             <a href="#projects" onClick={(e) => { e.preventDefault(); scrollToSection('#projects'); }} className="px-6 sm:px-8 py-3.5 sm:py-4 bg-white/10 backdrop-blur-md border border-white/20 text-white font-medium rounded-full hover:bg-white/20 hover:shadow-[0_0_20px_rgba(168,85,247,0.4)] hover:border-neon-purple/50 transition-all duration-300 inline-block text-sm sm:text-base w-48 sm:w-auto text-center relative overflow-hidden group">
                                 <span className="relative z-10">View Projects</span>
@@ -221,7 +246,7 @@ const Hero = () => {
                 {/* ── Quick links ── */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
                     transition={{ delay: 1.8, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                     className="mt-8 flex flex-wrap items-center justify-center gap-4 text-xs font-mono text-gray-500 pointer-events-auto"
                 >
@@ -243,7 +268,8 @@ const Hero = () => {
 
             {/* Scroll Indicator */}
             <motion.div
-                className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 text-white/50"
+                className="absolute bottom-10 left-1/2 z-20 text-white/50"
+                style={{ x: '-50%' }}
                 animate={{ y: [0, 10, 0] }}
                 transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
             >

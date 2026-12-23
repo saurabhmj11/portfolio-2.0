@@ -1,6 +1,8 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useLayoutEffect } from 'react';
 import gsap from 'gsap';
 import { usePresence } from 'framer-motion';
+import { useLocation } from 'react-router-dom';
+import { scrollToSection, scrollToTopImmediate } from '../utils/scrollToSection';
 
 const COLUMNS = 6;
 
@@ -12,6 +14,20 @@ interface PageTransitionProps {
 const PageTransition = ({ children, label = '' }: PageTransitionProps) => {
     const container = useRef<HTMLDivElement>(null);
     const [isPresent, safeToRemove] = usePresence();
+    const location = useLocation();
+    const initialHash = useRef(location.hash);
+
+    // Reset scroll on mount, before the first paint, while the curtain
+    // columns (full height until the enter tween opens them) cover the
+    // screen, so the jump to the top / hash target is never visible.
+    useLayoutEffect(() => {
+        const hash = initialHash.current;
+        if (hash && hash !== '#main-content') {
+            scrollToSection(hash);
+        } else {
+            scrollToTopImmediate();
+        }
+    }, []);
 
     useEffect(() => {
         if (!container.current) return;
@@ -57,7 +73,9 @@ const PageTransition = ({ children, label = '' }: PageTransitionProps) => {
                         clipPath: 'inset(0% 0 0 0)',
                         opacity: 1,
                         duration: 0.65,
-                        ease: 'power3.out'
+                        ease: 'power3.out',
+                        // Don't leave a permanent clip/stacking context on the page.
+                        clearProps: 'clipPath,opacity'
                     }, 0.35);
                 }
 
@@ -71,7 +89,6 @@ const PageTransition = ({ children, label = '' }: PageTransitionProps) => {
                     tl.to(contentEl, {
                         opacity: 0,
                         scale: 0.99,
-                        filter: 'blur(4px)',
                         duration: 0.4,
                         ease: 'power3.inOut'
                     }, 0);

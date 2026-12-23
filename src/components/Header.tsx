@@ -5,6 +5,7 @@ import { Atom, Command, Volume2, VolumeX } from 'lucide-react';
 import { useAudioDirector } from '../context/AudioContext';
 import Magnetic from './Magnetic';
 import { scrollToSection } from '../utils/scrollToSection';
+import { useIntroDone } from '../utils/introSignal';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -26,6 +27,8 @@ const Header: React.FC = () => {
   const location = useLocation();
   const navigate  = useNavigate();
   const { isMuted, toggleMute } = useAudioDirector();
+  // Hold the slide-in until the preloader lifts so it's actually seen.
+  const introDone = useIntroDone();
 
   /**
    * Scroll to a hash section on the current page, or navigate to home with
@@ -43,7 +46,7 @@ const Header: React.FC = () => {
   return (
     <motion.header
       initial={{ y: -100, x: '-50%', opacity: 0 }}
-      animate={{ y: 0, x: '-50%', opacity: 1 }}
+      animate={introDone ? { y: 0, x: '-50%', opacity: 1 } : { y: -100, x: '-50%', opacity: 0 }}
       transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1], delay: 0.2 }}
       className="fixed top-6 left-1/2 z-50 flex justify-between items-center px-4 py-3 md:py-2 md:px-6 w-[92%] max-w-5xl rounded-full bg-white/5 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.3)] text-white"
     >

@@ -40,9 +40,9 @@ const Projects = () => {
         <section ref={ref} id="projects" className="relative z-10 w-full bg-background">
 
             {/* Heading */}
-            <div className="max-w-7xl mx-auto px-6 pt-24 md:pt-32 pb-10 md:pb-16">
+            <div className="max-w-7xl mx-auto px-6 md:px-12 pt-24 md:pt-32 pb-10 md:pb-16">
                 <ScrollReveal>
-                    <span className="text-xs font-mono text-gray-500 uppercase tracking-[0.3em] mb-4 block">// SELECTED WORK</span>
+                    <span className="text-[11px] md:text-xs font-mono text-white/65 uppercase tracking-[0.3em] mb-4 block">// SELECTED WORK</span>
                     <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
                         <h2 className="text-[clamp(2.75rem,8vw,6.5rem)] font-display font-black leading-[0.9] tracking-tighter uppercase text-white">
                             <ScrambleText text="Selected" />
@@ -60,9 +60,9 @@ const Projects = () => {
             {showJourney && <RagJourney onSelect={openById} />}
 
             {/* All projects */}
-            <div id="projects-grid" className="max-w-7xl mx-auto px-6 pb-24 md:pb-32 scroll-mt-24">
+            <div id="projects-grid" className="max-w-7xl mx-auto px-6 md:px-12 pb-24 md:pb-32 scroll-mt-24">
                 {showJourney && (
-                    <h3 className="mb-8 font-mono text-xs uppercase tracking-[0.3em] text-gray-500">
+                    <h3 className="mb-8 font-mono text-[11px] md:text-xs uppercase tracking-[0.3em] text-white/65">
                         All {projectsData.length} projects
                     </h3>
                 )}

@@ -2,6 +2,12 @@ class SoundManager {
     private ctx: AudioContext | null = null;
     private masterGain: GainNode | null = null;
     private initialized: boolean = false;
+    // Mirrors the site-wide mute (AudioProvider starts muted), so no UI sounds play while it shows MUTED.
+    private muted: boolean = true;
+
+    setMuted(muted: boolean) {
+        this.muted = muted;
+    }
 
     constructor() {
         // Lazy init on first user interaction to handle autoplay policies
@@ -28,7 +34,7 @@ class SoundManager {
 
     // Short, high-pitched bleep for hover
     playHover() {
-        if (!this.initialized || !this.ctx || !this.masterGain) return;
+        if (this.muted || !this.initialized || !this.ctx || !this.masterGain) return;
 
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -49,7 +55,7 @@ class SoundManager {
 
     // Standard UI click
     playClick() {
-        if (!this.initialized || !this.ctx || !this.masterGain) return;
+        if (this.muted || !this.initialized || !this.ctx || !this.masterGain) return;
 
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -70,7 +76,7 @@ class SoundManager {
 
     // Mechanical click for typing
     playTyping() {
-        if (!this.initialized || !this.ctx || !this.masterGain) return;
+        if (this.muted || !this.initialized || !this.ctx || !this.masterGain) return;
 
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -92,7 +98,7 @@ class SoundManager {
 
     // Success chime/chord
     playSuccess() {
-        if (!this.initialized || !this.ctx || !this.masterGain) return;
+        if (this.muted || !this.initialized || !this.ctx || !this.masterGain) return;
 
         [440, 554, 659].forEach((freq, i) => { // A Major chord
             const osc = this.ctx!.createOscillator();
@@ -114,7 +120,7 @@ class SoundManager {
 
     // Error buzz
     playError() {
-        if (!this.initialized || !this.ctx || !this.masterGain) return;
+        if (this.muted || !this.initialized || !this.ctx || !this.masterGain) return;
 
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();

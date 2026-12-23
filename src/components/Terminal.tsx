@@ -26,11 +26,13 @@ const Terminal = () => {
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
-            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            // Ctrl/Cmd+K belongs to the command palette; the terminal uses Ctrl/Cmd+`.
+            if ((e.ctrlKey || e.metaKey) && e.key === '`') {
                 e.preventDefault();
                 setIsOpen(prev => !prev);
                 soundManager.playHover(); // Sound on open
             }
+            if (e.key === 'Escape') setIsOpen(false);
         };
 
         window.addEventListener('keydown', handleKeyDown);
@@ -182,6 +184,7 @@ const Terminal = () => {
                         {/* Terminal Body */}
                         <div
                             ref={scrollRef}
+                            data-lenis-prevent
                             className="flex-1 p-6 overflow-y-auto font-mono scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent"
                             onClick={() => inputRef.current?.focus()}
                         >

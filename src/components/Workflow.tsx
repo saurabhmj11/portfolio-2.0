@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { motion, useScroll, useTransform, MotionValue } from 'framer-motion';
+import { motion, useScroll, useTransform, useInView, MotionValue } from 'framer-motion';
 
 interface Step {
     num: string;
@@ -50,24 +50,27 @@ const steps = [
     },
 ];
 
-const StackedCard = ({ step, index, progress }: { step: Step; index: number; progress: MotionValue<number> }) => {
+const StackedCard = ({ step, index, progress, active }: { step: Step; index: number; progress: MotionValue<number>; active: boolean }) => {
     // We want the card to slightly scale down and darken as the next cards stack on top of it.
     // progress is 0 to 1 for the whole section.
-    // There are 4 cards, so we can map based on the index.
-    const startRange = index * 0.25;
+    // Each card starts receding when the NEXT card arrives; the last card has
+    // nothing landing on it, so it stays at full scale and opacity.
+    const isLast = index === steps.length - 1;
+    const startRange = Math.min((index + 1) * 0.25, 0.99);
     const endRange = 1;
-    
+
     // Scale and opacity effects for when the NEXT card scrolls over
-    const scale = useTransform(progress, [startRange, endRange], [1, 0.9]);
-    const opacity = useTransform(progress, [startRange, endRange], [1, 0.4]);
+    const scale = useTransform(progress, [startRange, endRange], isLast ? [1, 1] : [1, 0.9]);
+    const opacity = useTransform(progress, [startRange, endRange], isLast ? [1, 1] : [1, 0.4]);
+    const playState = active ? 'running' : 'paused';
 
     return (
         <motion.div
-            className="sticky w-full max-w-5xl mx-auto rounded-[2rem] overflow-hidden flex flex-col md:flex-row items-center p-8 md:p-16 gap-8 md:gap-16 bg-white/5 backdrop-blur-xl border border-white/10"
+            className="sticky w-full max-w-5xl mx-auto rounded-[2rem] overflow-hidden flex flex-col md:flex-row items-center p-8 md:p-16 gap-8 md:gap-16 bg-white/5 backdrop-blur-lg border border-white/10 h-auto min-h-[65vh] md:h-[65vh]"
             style={{
                 top: `calc(15vh + ${index * 40}px)`,
-                height: '65vh',
                 marginBottom: '10vh',
+                willChange: active ? 'transform, opacity' : 'auto',
                 borderColor: `${step.accent}50`,
                 boxShadow: `0 0 30px ${step.accent}15`,
                 scale,
@@ -114,15 +117,15 @@ const StackedCard = ({ step, index, progress }: { step: Step; index: number; pro
                 {/* Abstract visualization representation of the step */}
                 <div 
                     className="w-full aspect-square rounded-full border border-dashed opacity-20 relative flex items-center justify-center pointer-events-none"
-                    style={{ borderColor: step.accent, animation: 'spin 30s linear infinite' }}
+                    style={{ borderColor: step.accent, animation: `spin 30s linear infinite ${playState}` }}
                 >
                     <div 
                         className="w-2/3 aspect-square rounded-full border border-dotted opacity-40 absolute"
-                        style={{ borderColor: step.accent, animation: 'spin 20s linear infinite reverse' }}
+                        style={{ borderColor: step.accent, animation: `spin 20s linear infinite reverse ${playState}` }}
                     />
                     <div 
                         className="w-1/3 aspect-square rounded-full border opacity-80 absolute blur-md"
-                        style={{ borderColor: step.accent, backgroundColor: step.accent, animation: 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite' }}
+                        style={{ borderColor: step.accent, backgroundColor: step.accent, animation: `pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite ${playState}` }}
                     />
                 </div>
             </div>
@@ -136,6 +139,8 @@ const Workflow = () => {
         target: containerRef,
         offset: ["start start", "end end"]
     });
+    // Pause spinners / drop will-change while the section is off screen
+    const sectionInView = useInView(containerRef, { margin: "200px" });
 
     return (
         <section
@@ -145,7 +150,7 @@ const Workflow = () => {
         >
             {/* Header */}
             <div className="text-center mb-24 max-w-3xl mx-auto relative z-20">
-                <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/65 mb-4">
+                <p className="font-mono text-[11px] md:text-xs uppercase tracking-[0.3em] text-white/65 mb-4">
                     My Process
                 </p>
                 <h2 className="font-display font-black text-white tracking-tighter leading-none text-5xl md:text-7xl">
@@ -163,7 +168,8 @@ const Workflow = () => {
                         key={step.num} 
                         step={step} 
                         index={index} 
-                        progress={scrollYProgress} 
+                        progress={scrollYProgress}
+                        active={sectionInView}
                     />
                 ))}
             </div>

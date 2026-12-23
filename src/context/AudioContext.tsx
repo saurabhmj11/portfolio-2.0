@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useContext, useState, useRef, useEffect, useCallback } from 'react';
+import { soundManager } from '../utils/SoundManager';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 type SectionName = 'hero' | 'about' | 'skills' | 'services' | 'experience' | 'projects' | 'contact' | 'footer';
@@ -34,6 +35,9 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const audioCtxRef = useRef<AudioContext | null>(null);
     const droneRef = useRef<{ osc: OscillatorNode; gain: GainNode } | null>(null);
     const playedSections = useRef<Set<SectionName>>(new Set());
+
+    // Keep the shared SoundManager in step with the global mute toggle.
+    useEffect(() => { soundManager.setMuted(isMuted); }, [isMuted]);
 
     // Lazy-initialize Web Audio context (requires user gesture)
     const getAudioCtx = useCallback(() => {

@@ -41,7 +41,8 @@ const ProfileImage = ({ imageRef }: ProfileImageProps) => {
         ref={imageRef}
         src="/profile.webp"
         alt="Saurabh Lokhande — AI Engineer"
-        fetchPriority="high"
+        // React 18 warns on camelCase fetchPriority; pass the DOM attribute.
+        {...{ fetchpriority: 'high' }}
         decoding="async"
         loading="eager"
         className="w-full h-full object-cover object-top rounded-full shadow-[0_0_80px_rgba(96,165,250,0.3)] border-4 border-white/10 bg-[#111] transition-[filter] duration-500"
@@ -82,10 +83,11 @@ const AboutDesktop = () => {
     // This prevents the "jumbled mid-flight" flash during slow JS hydration
     headlineEl.style.opacity = '0';
 
+    let ctx: gsap.Context | undefined;
     const timer = setTimeout(() => {
       headlineEl.style.opacity = '1';
 
-      const ctx = gsap.context(() => {
+      ctx = gsap.context(() => {
         // ── 1. Build headline: per-character spans scattered in 3D ───────────
         const HEADLINE = 'ENGINEERING AGENTIC ARCHITECTURES';
         headlineEl.innerHTML = '';
@@ -230,11 +232,12 @@ const AboutDesktop = () => {
           );
         });
       }, containerRef);
-
-      return () => ctx.revert();
     }, 120); // end loading gate setTimeout
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      ctx?.revert();
+    };
   }, []);
 
   return (

@@ -133,12 +133,12 @@ const Skills = () => {
                 <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-blue-900/8 rounded-full blur-[160px]" />
             </div>
 
-            <div className="max-w-7xl mx-auto px-6 relative z-10">
+            <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
 
                 {/* ── Header ── */}
                 <ScrollReveal>
                     <div className="mb-10 md:mb-12">
-                        <span className="text-xs font-mono text-gray-500 uppercase tracking-[0.3em] mb-4 block">
+                        <span className="text-[11px] md:text-xs font-mono text-white/65 uppercase tracking-[0.3em] mb-4 block">
                             // SYSTEM CAPABILITIES
                         </span>
                         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">

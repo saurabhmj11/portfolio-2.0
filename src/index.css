@@ -167,9 +167,11 @@
 /* Removed content-visibility as it breaks GSAP ScrollTrigger */
 /* ─── Mobile bottom-nav safe area padding ────────────────────────────────── */
 /* Prevents content from being hidden behind the fixed bottom nav bar.        */
+/* Applied to the footer, the real end of the document. 152px clears both the */
+/* bottom nav and the AgentDock that floats above it (bottom 92px + ~52px).   */
 @media (max-width: 767px) {
-  main {
-    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  footer {
+    padding-bottom: calc(152px + env(safe-area-inset-bottom));
   }
 }
 

@@ -217,13 +217,6 @@ const CaseStudyView = ({ project }: { project: Project }) => {
                     .from('.cs-hero-meta', { opacity: 0, y: 16, duration: 0.7, stagger: 0.08 }, '-=0.6');
                 const cancelIntro = whenStageIsClear(() => intro.play());
 
-                // Reading progress.
-                gsap.fromTo('.cs-progress', { scaleX: 0 }, {
-                    scaleX: 1,
-                    ease: 'none',
-                    scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: 0.3 },
-                });
-
                 // Content reveals: one batched, staggered tween per group entering the viewport.
                 // opacity (not autoAlpha): visibility:hidden would drop not-yet-revealed links
                 // and buttons out of the tab order and the accessibility tree.
@@ -292,11 +285,6 @@ const CaseStudyView = ({ project }: { project: Project }) => {
                 type="article"
                 keywords={project.technologies.join(', ')}
             />
-
-            {/* Reading progress */}
-            <div className="fixed top-0 left-0 right-0 h-[2px] z-[60] pointer-events-none" aria-hidden="true">
-                <div className="cs-progress h-full origin-left bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500" style={{ transform: 'scaleX(0)' }} />
-            </div>
 
             {/* ── Hero ── */}
             <header ref={heroRef} className="relative h-[75vh] md:h-[88vh] w-full overflow-hidden">

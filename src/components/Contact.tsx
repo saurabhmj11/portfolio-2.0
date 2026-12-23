@@ -51,9 +51,29 @@ const MatrixRain = () => {
       }
     };
 
-    const interval = setInterval(draw, 55);
+    // Only run the rain while the canvas is on screen and the tab is visible.
+    let interval: ReturnType<typeof setInterval> | null = null;
+    let onScreen = false;
+    const sync = () => {
+      const shouldRun = onScreen && !document.hidden;
+      if (shouldRun && interval === null) {
+        interval = setInterval(draw, 55);
+      } else if (!shouldRun && interval !== null) {
+        clearInterval(interval);
+        interval = null;
+      }
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(canvas);
+    document.addEventListener('visibilitychange', sync);
+
     return () => {
-      clearInterval(interval);
+      if (interval !== null) clearInterval(interval);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
       window.removeEventListener('resize', resize);
     };
   }, []);
@@ -115,8 +135,8 @@ const TerminalSuccess = ({ onReset }: { onReset: () => void }) => {
     { delay: 1.2, text: '> ROUTING TO: saurabhmj11@gmail.com', color: 'text-gray-400' },
     { delay: 1.8, text: '> PRIORITY: HIGH', color: 'text-yellow-400' },
     { delay: 2.3, text: '> STATUS: TRANSMISSION COMPLETE ✓', color: 'text-green-400' },
-    { delay: 2.8, text: '> DISPATCHING CONFIRMATION RECEIPT...', color: 'text-blue-400' },
-    { delay: 3.3, text: '> RECEIPT SENT TO SENDER ✓', color: 'text-green-400' },
+    { delay: 2.8, text: '> QUEUING FOR REVIEW...', color: 'text-blue-400' },
+    { delay: 3.3, text: '> RESPONSE QUEUED ✓', color: 'text-green-400' },
     { delay: 3.8, text: '> RESPONSE ETA: < 24 HOURS', color: 'text-gray-500' },
   ];
 
@@ -187,7 +207,7 @@ const TerminalField = ({
     onFocus,
     onBlur,
     placeholder: ph,
-    className: 'w-full px-0 py-3 border-b border-white/15 outline-none bg-transparent transition-colors placeholder:text-gray-500 placeholder:font-mono text-white focus:border-transparent text-sm',
+    className: 'w-full px-0 py-3 border-b border-white/15 outline-none bg-transparent transition-colors placeholder:text-gray-500 placeholder:font-mono text-white focus:border-transparent text-base md:text-sm',
   };
 
   return (
@@ -290,7 +310,7 @@ const Contact = () => {
         <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-purple-600 rounded-full blur-[120px]" />
       </div>
 
-      <div className="container mx-auto px-4 md:px-8 relative z-20">
+      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16 lg:gap-24">
 
           {/* ── Left Column ── */}
@@ -304,7 +324,7 @@ const Contact = () => {
               </div>
             )}
             <div className="relative z-10">
-            <h2 className="text-[12px] uppercase tracking-widest mb-8 text-gray-500 font-mono">
+            <h2 className="text-[11px] md:text-xs uppercase tracking-[0.3em] mb-8 text-white/65 font-mono">
               <ScrambleText text="INITIALIZE CONNECTION" className="" />
             </h2>
             <h3 className="text-4xl md:text-6xl lg:text-7xl font-display font-bold tracking-tighter mb-6 md:mb-8 leading-[0.9]">
@@ -365,7 +385,7 @@ const Contact = () => {
                         <>
                           Form service not configured.{' '}
                           <a
-                            href={`mailto:saurabhmj11@gmail.com?subject=Portfolio Inquiry from ${formState.name}&body=${encodeURIComponent(formState.message)}`}
+                            href={`mailto:saurabhmj11@gmail.com?subject=${encodeURIComponent(`Portfolio Inquiry from ${formState.name}`)}&body=${encodeURIComponent(formState.message)}`}
                             className="underline text-red-300 hover:text-white transition-colors"
                           >
                             Click here to email directly →

@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, ArrowRight, Zap, FileText, User, Mail, Github, Linkedin } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import { scrollToSection as scrollToHomeSection } from '../utils/scrollToSection';
 import projectsData from '../data/projectsData';
 
 interface CommandItem {
@@ -39,8 +41,8 @@ const CommandPalette = () => {
         })),
 
         // Social
-        { id: 'social-github', title: 'GitHub Profile', description: 'Explore my open source work', icon: <Github className="w-4 h-4" />, category: 'Social', action: () => window.open('https://github.com/saurabhmj11', '_blank') },
-        { id: 'social-linkedin', title: 'LinkedIn Profile', description: 'Connect for opportunities', icon: <Linkedin className="w-4 h-4" />, category: 'Social', action: () => window.open('https://www.linkedin.com/in/saurabhsl/', '_blank') },
+        { id: 'social-github', title: 'GitHub Profile', description: 'Explore my open source work', icon: <Github className="w-4 h-4" />, category: 'Social', action: () => { window.open('https://github.com/saurabhmj11', '_blank'); setIsOpen(false); } },
+        { id: 'social-linkedin', title: 'LinkedIn Profile', description: 'Connect for opportunities', icon: <Linkedin className="w-4 h-4" />, category: 'Social', action: () => { window.open('https://www.linkedin.com/in/saurabhsl/', '_blank'); setIsOpen(false); } },
     ];
 
     const filteredCommands = query === '' 
@@ -54,14 +56,10 @@ const CommandPalette = () => {
     const scrollToSection = (id: string) => {
         setIsOpen(false);
         if (window.location.pathname !== '/') {
-            navigate('/');
-            setTimeout(() => {
-                const el = document.querySelector(id);
-                el?.scrollIntoView({ behavior: 'smooth' });
-            }, 100);
+            // Let App.tsx resolve the hash once the route transition has finished.
+            navigate(`/${id}`);
         } else {
-            const el = document.querySelector(id);
-            el?.scrollIntoView({ behavior: 'smooth' });
+            scrollToHomeSection(id);
         }
     };
 
@@ -72,7 +70,10 @@ const CommandPalette = () => {
         }
         if (e.key === 'Escape') setIsOpen(false);
 
-        if (isOpen) {
+        // Only act on keys aimed at the palette (not e.g. the terminal input).
+        const target = e.target as Node | null;
+        const fromPalette = !target || target === document.body || target === document.documentElement || !!containerRef.current?.contains(target);
+        if (isOpen && fromPalette) {
             if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 setSelectedIndex(prev => (prev + 1) % filteredCommands.length);
@@ -114,7 +115,7 @@ const CommandPalette = () => {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [isOpen]);
 
-    return (
+    return createPortal(
         <AnimatePresence>
             {isOpen && (
                 <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] px-4">
@@ -149,7 +150,7 @@ const CommandPalette = () => {
                         </div>
 
                         {/* Command List */}
-                        <div className="max-h-[50vh] overflow-y-auto py-2 custom-scrollbar">
+                        <div data-lenis-prevent className="max-h-[50vh] overflow-y-auto py-2 custom-scrollbar">
                             {filteredCommands.length === 0 ? (
                                 <div className="px-6 py-12 text-center">
                                     <p className="text-gray-500 text-sm">No results found for "{query}"</p>
@@ -222,7 +223,8 @@ const CommandPalette = () => {
                     </motion.div>
                 </div>
             )}
-        </AnimatePresence>
+        </AnimatePresence>,
+        document.body
     );
 };
 

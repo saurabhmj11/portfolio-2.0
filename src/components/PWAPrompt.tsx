@@ -37,11 +37,11 @@ const OfflineToast = () => {
       {show && (
         <motion.div
           key={isOnline ? 'online' : 'offline'}
-          initial={{ opacity: 0, y: 20, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 20, scale: 0.95 }}
+          initial={{ opacity: 0, x: '-50%', y: 20, scale: 0.95 }}
+          animate={{ opacity: 1, x: '-50%', y: 0, scale: 1 }}
+          exit={{ opacity: 0, x: '-50%', y: 20, scale: 0.95 }}
           transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[9980] flex items-center gap-3 px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-2xl"
+          className="fixed bottom-24 left-1/2 z-[9980] flex items-center gap-3 px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-2xl"
           style={{
             background: isOnline
               ? 'rgba(6, 78, 59, 0.85)'
@@ -110,7 +110,7 @@ const PWAPrompt = () => {
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: 60, scale: 0.95 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-6 right-6 z-[9980] w-80 rounded-2xl border border-white/10 bg-gray-950/90 backdrop-blur-xl shadow-2xl overflow-hidden"
+            className="fixed bottom-[calc(156px+env(safe-area-inset-bottom))] md:bottom-6 right-4 left-4 w-auto md:w-80 md:left-auto md:right-6 z-[9980] rounded-2xl border border-white/10 bg-gray-950/90 backdrop-blur-xl shadow-2xl overflow-hidden"
           >
             {/* Accent line */}
             <div className="h-0.5 w-full bg-gradient-to-r from-sky-500 via-violet-500 to-pink-500" />

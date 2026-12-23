@@ -273,14 +273,30 @@ const CapabilityCard = ({ service, bgIndex }: { service: typeof services[0]; bgI
         return () => obs.disconnect();
     }, []);
 
+    // Touch devices have no hover: reveal the panel once the card is mostly in
+    // view, and let a tap toggle it. Mouse devices keep the hover behaviour.
+    const [canHover] = useState(
+        () => typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(hover: hover)').matches
+    );
+    useEffect(() => {
+        if (canHover || !ref.current) return;
+        const obs = new IntersectionObserver(
+            ([entry]) => setHovered(entry.intersectionRatio >= 0.6),
+            { threshold: [0, 0.6] }
+        );
+        obs.observe(ref.current);
+        return () => obs.disconnect();
+    }, [canHover]);
+
     return (
         <motion.div
             ref={ref}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={inView ? { opacity: 1, scale: 1 } : {}}
             transition={{ duration: 0.6, delay: bgIndex * 0.07, ease: [0.22, 1, 0.36, 1] }}
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
+            onMouseEnter={() => { if (canHover) setHovered(true); }}
+            onMouseLeave={() => { if (canHover) setHovered(false); }}
+            onClick={() => { if (!canHover) setHovered(h => !h); }}
             className={`relative overflow-hidden border border-white/10 bg-white/5 backdrop-blur-md hover:border-neon-cyan/50 hover:shadow-[0_0_15px_rgba(34,211,238,0.2)] transition-all duration-300 w-full h-full min-h-[220px] md:min-h-[240px] group cursor-default`}
             style={{ borderRadius: '1.5rem' }}
         >
@@ -380,7 +396,7 @@ const Services = () => {
                     <motion.p
                         initial={{ opacity: 0 }} animate={inView ? { opacity: 1 } : {}}
                         transition={{ duration: 0.5 }}
-                        className="font-mono text-xs text-white/65 uppercase tracking-[0.4em] mb-6"
+                        className="font-mono text-[11px] md:text-xs text-white/65 uppercase tracking-[0.3em] mb-6"
                     >
                         // My Expertise
                     </motion.p>
@@ -390,7 +406,7 @@ const Services = () => {
                             variants={containerVariants}
                             initial="hidden"
                             animate={inView ? "visible" : "hidden"}
-                            className="text-[10vw] md:text-[7vw] font-display font-black leading-[0.85] tracking-tighter uppercase"
+                            className="text-[10vw] md:text-[clamp(3rem,7vw,6.5rem)] font-display font-black leading-[0.85] tracking-tighter uppercase"
                         >
                             {letters.map((char, index) => (
                                 <motion.span key={index} variants={letterVariants} className="inline-block">
@@ -422,7 +438,7 @@ const Services = () => {
                 </div>
 
                 {/* Bento Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-3 auto-rows-[300px] gap-4 pb-48 md:pb-28">
+                <div className="grid grid-cols-1 md:grid-cols-3 auto-rows-[300px] gap-4 pb-24 md:pb-28">
                     {services.map((service, i) => (
                         <Card3DTilt key={service.num} intensity={0.6} glareEnabled={true} className={service.span}>
                             <CapabilityCard service={service} bgIndex={i} />

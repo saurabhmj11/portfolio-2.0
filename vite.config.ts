@@ -24,6 +24,8 @@ export default defineConfig({
         ]
       },
       workbox: {
+        // public/plugins/ is a dev-only tool; don't precache it for visitors.
+        globIgnores: ['**/plugins/**'],
         navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/],
         // Cache Google Fonts
         runtimeCaching: [

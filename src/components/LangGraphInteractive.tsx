@@ -112,9 +112,9 @@ const LangGraphInteractive = () => {
 
     if (isMobile) {
         return (
-            <section className="bg-[#020202] pt-20 pb-48 md:py-20 px-4 border-t border-white/5" id="architecture">
+            <section className="bg-[#020202] pt-20 pb-24 md:py-20 px-4 border-t border-white/5" id="architecture">
                 <div className="mb-12 text-center">
-                    <p className="font-mono text-[10px] text-cyan-500 uppercase tracking-[0.5em] mb-4">// System Architecture</p>
+                    <p className="font-mono text-[11px] md:text-xs text-cyan-500 uppercase tracking-[0.3em] mb-4">// System Architecture</p>
                     <h2 className="text-4xl font-display font-black text-white uppercase leading-none">Agentic<br />Orchestration</h2>
                     <p className="text-gray-400 mt-4 text-sm font-mono">LangGraph State Machine</p>
                 </div>
@@ -147,7 +147,7 @@ const LangGraphInteractive = () => {
             <div className="container mx-auto px-4 relative z-10">
                 <div className="text-center mb-16">
                     <ScrollReveal>
-                        <p className="font-mono text-[10px] text-cyan-500 uppercase tracking-[0.5em] mb-4">
+                        <p className="font-mono text-[11px] md:text-xs text-cyan-500 uppercase tracking-[0.3em] mb-4">
                             <ScrambleText text="// System Architecture" />
                         </p>
                         <h2 className="text-[clamp(2.5rem,5vw,5rem)] font-display font-black leading-[0.9] tracking-tighter uppercase text-white mb-6">
