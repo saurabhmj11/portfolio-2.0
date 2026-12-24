@@ -395,3 +395,36 @@ a, button, [role="button"] {
 @media print {
   .space-layer { display: none; }
 }
+
+/* Selected Work: large project panels. --i is the panel's place in the stack. */
+/* flow-root keeps the last margin inside, so panels stay put until the last one covers them. */
+.work-stack { display: flow-root; }
+.work-stack > li { margin-bottom: 1.5rem; }
+.work-panel { transform-origin: 50% 0; }
+.work-flow {
+  stroke: #67e8f9;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 7;
+  animation: work-flow 1.4s linear infinite;
+}
+@keyframes work-flow { to { stroke-dashoffset: -24; } }
+
+/* Same condition as STACKS in WorkShowcase.tsx. 104px clears the floating header. */
+@media (min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .work-stack > li {
+    position: sticky;
+    top: calc(104px + var(--i) * 12px);
+    margin-bottom: 9vh;
+  }
+  .work-panel { height: min(calc(100vh - 190px), 680px); }
+}
+@media (min-width: 1024px) and (max-height: 699px), (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .work-panel { min-height: 510px; }
+}
+@media (hover: hover) {
+  .work-list button { transition: opacity 0.3s; }
+  .work-list:hover button:not(:hover):not(:focus-visible) { opacity: 0.4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-flow { animation: none; }
+}

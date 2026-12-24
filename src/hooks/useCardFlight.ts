@@ -9,6 +9,11 @@ const cardMedia = (id: string) =>
     document.querySelector<HTMLElement>(`[data-card-media="${CSS.escape(id)}"]`);
 /** The newest pop-up: one that is still fading out may also be in the DOM. */
 const modalMedia = () => [...document.querySelectorAll<HTMLElement>('[data-modal-media]')].pop();
+/** All four values, so GSAP can blend them with the pop-up's. */
+const corners = (media: HTMLElement) => {
+    const s = getComputedStyle(media);
+    return [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius].join(' ');
+};
 const inner = (media: HTMLElement) => media.firstElementChild as HTMLElement;
 
 /**
@@ -38,6 +43,9 @@ export function useCardFlight() {
         if (!media || !img?.complete || !img.naturalWidth) return false;
         const from = toBox(media);
         if (!isOnScreen(from)) return false;
+        // Mostly under the next panel? Then its image would pop up on top of that one.
+        const middle = document.elementFromPoint(from.left + from.width / 2, from.top + from.height / 2);
+        if (!media.closest('button')?.contains(middle)) return false;
         origin.current = { id, from, src: img.currentSrc || img.src };
         return true;
     }, [stop]);
@@ -55,7 +63,7 @@ export function useCardFlight() {
             src: o.src,
             from: o.from,
             to: toBox(target),
-            fromRadius: '24px 24px 0px 0px',
+            fromRadius: corners(card),
             toRadius: window.innerWidth >= 768 ? '48px 0px 0px 48px' : '0px 0px 0px 0px',
             fromFilter: card.closest('button')?.matches(':hover') ? CARD_HOVER_FILTER : CARD_FILTER,
             toFilter: MODAL_FILTER,
@@ -90,7 +98,7 @@ export function useCardFlight() {
                 from,
                 to,
                 fromRadius: window.innerWidth >= 768 ? '48px 0px 0px 48px' : '0px 0px 0px 0px',
-                toRadius: '24px 24px 0px 0px',
+                toRadius: corners(card),
                 fromFilter: MODAL_FILTER,
                 toFilter: CARD_FILTER,
                 duration: 0.65,
