@@ -3,9 +3,13 @@ import { ReactLenis } from 'lenis/react';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { setActiveLenis } from '../utils/scrollToSection';
+import { setActiveLenis, type LenisScroller } from '../utils/scrollToSection';
+import { prefersReducedMotion as asksForLessMotion } from '../hooks/useIdleReady';
 
 gsap.registerPlugin(ScrollTrigger);
+// PageTransition puts visitors back where they were; the browser doing it too would
+// scroll the page being left. Set through GSAP, which rewrites it on every refresh.
+ScrollTrigger.clearScrollMemory('manual');
 
 interface SmoothScrollProps {
     children: React.ReactNode;
@@ -14,10 +18,9 @@ interface SmoothScrollProps {
 // Minimal shape of the Lenis instance we actually use.
 // Named LenisHandle (not LenisRef) to avoid collision with the
 // package's own exported LenisRef type.
-interface LenisHandle {
+interface LenisHandle extends LenisScroller {
     scroll: number;
     raf: (time: number) => void;
-    scrollTo: (target: number | string | HTMLElement, opts?: { immediate?: boolean; offset?: number }) => void;
     on: (event: string, cb: () => void) => void;
     off: (event: string, cb: () => void) => void;
 }
@@ -29,11 +32,10 @@ interface ReactLenisRef {
 const SmoothScroll: React.FC<SmoothScrollProps> = ({ children }) => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const lenisRef = useRef<any>(null);  // `any` needed: ReactLenis generic ref type conflicts with our shape
-    const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+    const [prefersReducedMotion, setPrefersReducedMotion] = useState(asksForLessMotion);
 
     useEffect(() => {
         const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-        setPrefersReducedMotion(mediaQuery.matches);
         const listener = () => setPrefersReducedMotion(mediaQuery.matches);
         mediaQuery.addEventListener('change', listener);
         return () => mediaQuery.removeEventListener('change', listener);
@@ -86,12 +88,23 @@ const SmoothScroll: React.FC<SmoothScrollProps> = ({ children }) => {
         // resizes (mobile URL bar showing/hiding) would make the pin jump, and
         // ScrollTrigger already handles real viewport resizes itself.
         let resizeTimer: ReturnType<typeof setTimeout>;
-        const scheduleRefresh = (delay: number) => {
+        let latest: ReturnType<typeof setTimeout>;
+        const scheduleRefresh = (delay: number, whenStill = false) => {
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(() => {
-                ScrollTrigger.refresh();
+                if (!whenStill) {
+                    ScrollTrigger.refresh();
+                    return;
+                }
+                // Re-measuring mid-scroll shows as a hitch, so let GSAP wait for a
+                // pause, but not so long that pins work from old positions.
+                ScrollTrigger.refresh(true);
+                clearTimeout(latest);
+                latest = setTimeout(() => ScrollTrigger.refresh(), 1500);
             }, delay);
         };
+        const onRefreshed = () => clearTimeout(latest);
+        ScrollTrigger.addEventListener('refresh', onRefreshed);
         let lastWidth = window.innerWidth;
         const onResize = () => {
             if (window.innerWidth === lastWidth) return;
@@ -108,20 +121,22 @@ const SmoothScroll: React.FC<SmoothScrollProps> = ({ children }) => {
             const h = document.body.offsetHeight;
             if (h === lastHeight) return;
             lastHeight = h;
-            scheduleRefresh(700);
+            scheduleRefresh(700, true);
         });
         resizeObserver.observe(document.body);
 
         // Web fonts change text metrics; refresh once they're ready.
         let cancelled = false;
         document.fonts?.ready.then(() => {
-            if (!cancelled) scheduleRefresh(250);
+            if (!cancelled) scheduleRefresh(250, true);
         });
 
         return () => {
             cancelled = true;
             clearTimeout(timeout);
             clearTimeout(resizeTimer);
+            clearTimeout(latest);
+            ScrollTrigger.removeEventListener('refresh', onRefreshed);
             window.removeEventListener('resize', onResize);
             resizeObserver.disconnect();
             lenis?.off('scroll', ScrollTrigger.update);

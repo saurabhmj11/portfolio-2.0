@@ -113,7 +113,8 @@ function poseOf(world: World): { light: Vec3; tilt: number; lean: number } {
 }
 
 interface Engine {
-    draw(subject: Globe | Rocks, seconds: number): boolean;
+    /** Draws everything in one pass. Returns what reached its canvas. */
+    draw(subjects: Iterable<Globe | Rocks>, seconds: number): (Globe | Rocks)[];
     forget(world: WorldName): void;
     /** Lost its context, or its shaders turned out not to work here. */
     broken(): boolean;
@@ -174,14 +175,22 @@ function createEngine(): Engine | null {
     const load = (world: WorldName) => {
         const entry: { texture: WebGLTexture | null; width: number } = { texture: null, width: 1 };
         maps.set(world, entry);
-        const img = new Image();
-        img.src = WORLDS[world].map;
-        img.decode().then(() => {
-            if (maps.get(world) !== entry || gl.isContextLost()) return;
+        // Decoded off the main thread, so handing it to the GPU doesn't hold up the scroll.
+        const bitmap = () => fetch(WORLDS[world].map).then(r => r.blob()).then(b => createImageBitmap(b));
+        const image = async () => {
+            const img = new Image();
+            img.src = WORLDS[world].map;
+            await img.decode();
+            return img;
+        };
+        bitmap().catch(image).then(img => {
+            const free = () => { if ('close' in img) img.close(); };
+            if (maps.get(world) !== entry || gl.isContextLost()) return free();
             entry.texture = gl.createTexture();
-            entry.width = img.naturalWidth;
+            entry.width = img.width;
             gl.bindTexture(gl.TEXTURE_2D, entry.texture);
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+            free();
             gl.generateMipmap(gl.TEXTURE_2D);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -193,22 +202,13 @@ function createEngine(): Engine | null {
         return maps.get(world)!.texture !== null;
     };
 
-    /** Draw into the lower left w by h pixels, then copy them to the subject. */
-    const onto = ({ canvas: target, width: w, height: h }: Subject, paint: (h: number) => void) => {
-        const ctx = target.getContext('2d');
-        if (!w || !h || !ctx) return false;
-        // Only ever grow: resizing throws the drawing buffer away.
-        if (canvas.width < w) canvas.width = w;
-        if (canvas.height < h) canvas.height = h;
-        gl.viewport(0, 0, w, h);
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        paint(h);
-        if (target.width !== w) target.width = w;
-        if (target.height !== h) target.height = h;
-        ctx.clearRect(0, 0, w, h);
-        ctx.drawImage(canvas, 0, canvas.height - h, w, h, 0, 0, w, h);
-        return true;
+    /** The part of the canvas that belongs to what is being drawn. */
+    let within = { base: 0, width: 0, height: 0 };
+    /** Only touch the pixels around this circle, and never a neighbour's. */
+    const clip = (x: number, y: number, reach: number) => {
+        const x0 = Math.max(0, Math.floor(x - reach)), x1 = Math.min(within.width, Math.ceil(x + reach));
+        const y0 = Math.max(within.base, Math.floor(y - reach)), y1 = Math.min(within.base + within.height, Math.ceil(y + reach));
+        gl.scissor(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0));
     };
 
     const sphere = (name: WorldName, x: number, y: number, radius: number, pose: { light: Vec3; tilt: number; lean: number }, spin: number, seconds: number, ours = false) => {
@@ -219,6 +219,7 @@ function createEngine(): Engine | null {
         const lod = Math.max(0, Math.log2(map.width / (Math.PI * 2 * radius)));
         planet.use();
         gl.bindTexture(gl.TEXTURE_2D, map.texture);
+        clip(x, y, radius * (w.ring ? 2.05 : ours ? 1.62 : 1.2));
         planet.two('uCenter', x, y);
         planet.one('uRadius', radius);
         planet.three('uAxisX', X);
@@ -244,27 +245,24 @@ function createEngine(): Engine | null {
         gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
-    const drawGlobe = (globe: Globe, seconds: number) => {
+    const drawGlobe = (globe: Globe, base: number, seconds: number) => {
         const world: World = WORLDS[globe.world];
-        const needed: WorldName[] = world.moons ? [globe.world, 'moon'] : [globe.world];
-        if (needed.map(ready).includes(false) || planet.state() !== 'ready') return false;
-        return onto(globe, h => {
-            const y = h - globe.y;
-            const pose = poseOf(world);
-            const { X, Z } = axesFor(pose.tilt, pose.lean);
-            // The Moon always shows us the same face; everything else turns.
-            const ours = globe.world === 'moon';
-            const spin = ours ? -skyNow().sky.moon.facing : seconds / world.day + globe.push;
-            const moons = (world.moons ?? []).map(m => ({ m, p: moonAt(X, Z, m.far, seconds / m.lap + m.start) }));
-            const moon = ({ m, p }: (typeof moons)[number]) =>
-                sphere('moon', globe.x + p[0] * globe.radius, y + p[1] * globe.radius, m.size * globe.radius, pose, seconds / m.lap, seconds);
-            moons.filter(({ p }) => p[2] < 0).forEach(moon);
-            sphere(globe.world, globe.x, y, globe.radius, pose, spin, seconds, ours);
-            moons.filter(({ p }) => p[2] >= 0).forEach(moon);
-        });
+        const y = base + globe.height - globe.y;
+        const pose = poseOf(world);
+        const { X, Z } = axesFor(pose.tilt, pose.lean);
+        // The Moon always shows us the same face; everything else turns.
+        const ours = globe.world === 'moon';
+        const spin = ours ? -skyNow().sky.moon.facing : seconds / world.day + globe.push;
+        const moons = (world.moons ?? []).map(m => ({ m, p: moonAt(X, Z, m.far, seconds / m.lap + m.start) }));
+        const moon = ({ m, p }: (typeof moons)[number]) =>
+            sphere('moon', globe.x + p[0] * globe.radius, y + p[1] * globe.radius, m.size * globe.radius, pose, seconds / m.lap, seconds);
+        moons.filter(({ p }) => p[2] < 0).forEach(moon);
+        sphere(globe.world, globe.x, y, globe.radius, pose, spin, seconds, ours);
+        moons.filter(({ p }) => p[2] >= 0).forEach(moon);
     };
 
-    const drawRocks = (subject: Rocks, seconds: number) => rock.state() === 'ready' && onto(subject, h => {
+    const drawRocks = (subject: Rocks, base: number, seconds: number) => {
+        const h = subject.height;
         rock.use();
         rock.three('uLight', unit([-0.7, 0.6, 0.45]));
         for (const r of subject.rocks) {
@@ -272,7 +270,8 @@ function createEngine(): Engine | null {
             const a = (seconds / r.turn) * Math.PI * 2 + r.seed;
             const { X, Y, Z } = axesFor(a * 0.31 + r.seed, Math.sin(a * 0.17) * 0.8);
             const c = Math.cos(a), s = Math.sin(a);
-            rock.two('uCenter', r.x * h, h - r.y * h);
+            clip(r.x * h, base + h - r.y * h, r.size * h * 1.31);
+            rock.two('uCenter', r.x * h, base + h - r.y * h);
             rock.one('uRadius', r.size * h);
             rock.three('uAxisX', X.map((v, i) => v * c + Z[i] * s));
             rock.three('uAxisY', Y);
@@ -280,10 +279,58 @@ function createEngine(): Engine | null {
             rock.one('uSeed', r.seed * 7.3);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
         }
-    });
+    };
+
+    const canDraw = (subject: Globe | Rocks) => {
+        if (!subject.width || !subject.height) return false;
+        if ('rocks' in subject) return rock.state() === 'ready';
+        const moons = 'moons' in WORLDS[subject.world];
+        const loaded = [ready(subject.world), !moons || ready('moon')];
+        return !loaded.includes(false) && planet.state() === 'ready';
+    };
+
+    /** Frames in a row that would have fitted a canvas half the size. */
+    let roomy = 0;
+    const draw = (all: Iterable<Globe | Rocks>, seconds: number) => {
+        // Stacked on top of each other, so that one copy of the WebGL canvas serves them all.
+        let width = 0, height = 0;
+        const stack: { subject: Globe | Rocks; base: number }[] = [];
+        for (const subject of all) {
+            if (!canDraw(subject)) continue;
+            stack.push({ subject, base: height });
+            width = Math.max(width, subject.width);
+            height += subject.height;
+        }
+        if (!stack.length) return [];
+        // Resizing is slow, so grow at once but shrink only when a big planet is long gone.
+        roomy = width * height * 2 < canvas.width * canvas.height ? roomy + 1 : 0;
+        const shrink = roomy > 45;
+        if (shrink) roomy = 0;
+        if (canvas.width < width || (shrink && canvas.width > width)) canvas.width = width;
+        if (canvas.height < height || (shrink && canvas.height > height)) canvas.height = height;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.disable(gl.SCISSOR_TEST);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.enable(gl.SCISSOR_TEST);
+        for (const { subject, base } of stack) {
+            within = { base, width: subject.width, height: subject.height };
+            if ('rocks' in subject) drawRocks(subject, base, seconds);
+            else drawGlobe(subject, base, seconds);
+        }
+        return stack.filter(({ subject: { canvas: target, width: w, height: h }, base }) => {
+            const ctx = target.getContext('2d');
+            if (!ctx) return false;
+            if (target.width !== w) target.width = w;
+            if (target.height !== h) target.height = h;
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(canvas, 0, canvas.height - base - h, w, h, 0, 0, w, h);
+            return true;
+        }).map(({ subject }) => subject);
+    };
 
     return {
-        draw: (subject, seconds) => 'rocks' in subject ? drawRocks(subject, seconds) : drawGlobe(subject, seconds),
+        draw,
         forget(world) {
             const map = maps.get(world);
             maps.delete(world);
@@ -330,7 +377,7 @@ function tick(now: number) {
         left.forEach(subject => subject.gone?.());
         return;
     }
-    for (const subject of subjects) if (engine.draw(subject, now / 1000)) subject.drawn?.();
+    for (const subject of engine.draw(subjects, now / 1000)) subject.drawn?.();
 }
 
 /** Keep something moving until the returned function is called. Null: no WebGL here. */
@@ -342,10 +389,10 @@ export function animate(subject: Globe | Rocks): (() => void) | null {
     if (!raf) raf = requestAnimationFrame(tick);
     return () => {
         subjects.delete(subject);
-        // Free the big maps once passed, but not straight away: it may only have been resized.
+        // Free the big maps once passed, but not straight away: people scroll back, and loading them again costs a frame.
         if ('world' in subject) window.setTimeout(() => {
             if (![...subjects].some(s => uses(s, subject.world))) engine?.forget(subject.world);
-        }, 5000);
+        }, 60000);
         if (subjects.size) return;
         cancelAnimationFrame(raf);
         raf = 0;

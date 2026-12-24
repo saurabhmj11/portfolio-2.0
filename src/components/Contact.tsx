@@ -7,6 +7,7 @@ import { useAudioDirector } from '../context/AudioContext';
 import ScrambleText from './ScrambleText';
 
 import useIsMobile from '../hooks/useIsMobile';
+import ErrorBoundary from './ErrorBoundary';
 import SpaceLayer, { Satellite } from './space/SpaceLayer';
 
 const ContactVortex3D = lazy(() => import('./ContactVortex3D'));
@@ -254,6 +255,15 @@ const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+  // The message sits above the fields; bring it into view if the visitor is further down.
+  useEffect(() => {
+    const el = submitError ? errorRef.current : null;
+    if (!el) return;
+    const { top, bottom } = el.getBoundingClientRect();
+    if (top >= 96 && bottom <= window.innerHeight) return;
+    el.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [submitError]);
   const [focusedField, setFocusedField] = useState<string | null>(null);
 
   // Derived state for the 3D vortex
@@ -318,9 +328,11 @@ const Contact = () => {
             {/* 3D Vortex — sits behind the text, desktop only */}
             {!isMobile && (
               <div className="absolute -top-20 -left-20 w-[340px] h-[340px] pointer-events-none hidden lg:block opacity-70" aria-hidden="true">
-                <Suspense fallback={null}>
-                  <ContactVortex3D isTyping={isTyping} isSubmitting={isSubmitting} isSuccess={isSuccess} />
-                </Suspense>
+                <ErrorBoundary>
+                  <Suspense fallback={null}>
+                    <ContactVortex3D isTyping={isTyping} isSubmitting={isSubmitting} isSuccess={isSuccess} />
+                  </Suspense>
+                </ErrorBoundary>
               </div>
             )}
             <div className="relative z-10">
@@ -376,6 +388,8 @@ const Contact = () => {
                 {/* Error state — inline, no alert() */}
                 {submitError && (
                   <motion.div
+                    ref={errorRef}
+                    role="alert"
                     initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl relative z-10"
@@ -507,4 +521,4 @@ const Contact = () => {
   );
 };
 
-export default Contact;
+export default Contact;

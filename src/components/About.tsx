@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { profileLqip } from '../assets/profileLqip';
 import projectsData from '../data/projectsData';
+import { setLanding } from '../utils/scrollToSection';
 import SpaceLayer, { Planet } from './space/SpaceLayer';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -24,7 +25,11 @@ interface ProfileImageProps {
 const ProfileImage = ({ imageRef }: ProfileImageProps) => {
   const [loaded, setLoaded] = useState(false);
   return (
-    <picture className="w-32 h-32 md:w-44 md:h-44 lg:w-52 lg:h-52 shrink-0 mb-4 md:mb-6 relative">
+    <picture
+      className="w-32 h-32 md:w-44 md:h-44 lg:w-52 lg:h-52 shrink-0 mb-4 md:mb-6 relative transition-[filter] duration-500"
+      // Here rather than on the image: GSAP drives that one's blur with the scroll.
+      style={{ filter: loaded ? undefined : 'blur(8px)' }}
+    >
       {/* WebP — primary format */}
       <source
         type="image/webp"
@@ -46,11 +51,10 @@ const ProfileImage = ({ imageRef }: ProfileImageProps) => {
         {...{ fetchpriority: 'high' }}
         decoding="async"
         loading="eager"
-        className="w-full h-full object-cover object-top rounded-full shadow-[0_0_80px_rgba(96,165,250,0.3)] border-4 border-white/10 bg-[#111] transition-[filter] duration-500"
+        className="w-full h-full object-cover object-top rounded-full shadow-[0_0_80px_rgba(96,165,250,0.3)] border-4 border-white/10 bg-[#111]"
         style={{
           backgroundImage: `url(${profileLqip})`,
           backgroundSize: 'cover',
-          filter: loaded ? undefined : 'blur(8px)',
         }}
         onLoad={() => setLoaded(true)}
         onError={(e) => {
@@ -85,6 +89,7 @@ const AboutDesktop = () => {
     headlineEl.style.opacity = '0';
 
     let ctx: gsap.Context | undefined;
+    let dropLanding: (() => void) | undefined;
     const timer = setTimeout(() => {
       headlineEl.style.opacity = '1';
 
@@ -146,8 +151,14 @@ const AboutDesktop = () => {
             pin: true,
             scrub: 0.8,
             anticipatePin: 1,
+            // Measured before the sections below, which this pin pushes down.
+            refreshPriority: 1,
           },
         });
+
+        // A link to About stops where the photo, bio and numbers are all in view.
+        const pin = tl.scrollTrigger;
+        dropLanding = setLanding('#about', () => (pin ? pin.end - 2 : null));
 
         // Phase 1 (0–0.3): Chars fly IN from scattered positions
         tl.to(
@@ -237,6 +248,7 @@ const AboutDesktop = () => {
 
     return () => {
       clearTimeout(timer);
+      dropLanding?.();
       ctx?.revert();
     };
   }, []);

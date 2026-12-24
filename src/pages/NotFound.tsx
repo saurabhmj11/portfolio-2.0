@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Canvas } from '@react-three/fiber';
 import { Home } from 'lucide-react';
+import ErrorBoundary from '../components/ErrorBoundary';
 import Seo from '../components/Seo';
 import SpaceLayer, { Asteroids, Comet, Planet } from '../components/space/SpaceLayer';
 // Lazy load to avoid circular dependencies or heavy initial load
@@ -28,6 +29,7 @@ const NotFound = () => {
 
                 {/* 3D Element */}
                 <div className="w-[300px] h-[300px] mb-8 relative">
+                    <ErrorBoundary>
                     <Canvas camera={{ position: [0, 0, 4], fov: 45 }} gl={{ alpha: true }}>
                         <ambientLight intensity={0.5} />
                         <pointLight position={[10, 10, 10]} intensity={1} />
@@ -35,6 +37,7 @@ const NotFound = () => {
                             <Robot3D />
                         </Suspense>
                     </Canvas>
+                    </ErrorBoundary>
                 </div>
 
                 <motion.h1

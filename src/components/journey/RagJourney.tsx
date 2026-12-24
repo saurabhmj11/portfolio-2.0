@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
+import ErrorBoundary from '../ErrorBoundary';
 import { buildEmbeddingSpace, DIMS, QUERY, TOP_K } from './embedding';
 import projectsData from '../../data/projectsData';
 import { useIdleReady } from '../../hooks/useIdleReady';
@@ -89,9 +90,11 @@ const RagJourney = ({ onSelect }: RagJourneyProps) => {
 
                 {idle && near && (
                     <div className="absolute inset-0" aria-hidden="true">
-                        <Suspense fallback={null}>
-                            <EmbeddingScene progress={progress} active={inView && tabVisible} onSelect={onSelect} />
-                        </Suspense>
+                        <ErrorBoundary>
+                            <Suspense fallback={null}>
+                                <EmbeddingScene progress={progress} active={inView && tabVisible} onSelect={onSelect} />
+                            </Suspense>
+                        </ErrorBoundary>
                     </div>
                 )}
 

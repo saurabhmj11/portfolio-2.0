@@ -40,6 +40,12 @@
   to = "/project/hire-me-os"
   status = 301
 
+# A script from an older version is gone: say so, instead of sending the page in its place
+[[redirects]]
+  from = "/assets/*"
+  to = "/index.html"
+  status = 404
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 import Magnetic from './Magnetic';
+import { scrollToTopSmooth } from '../utils/scrollToSection';
 
 const ScrollToTop = () => {
     const [isVisible, setIsVisible] = useState(false);
@@ -15,16 +16,9 @@ const ScrollToTop = () => {
             }
         };
 
-        window.addEventListener('scroll', toggleVisibility);
+        window.addEventListener('scroll', toggleVisibility, { passive: true });
         return () => window.removeEventListener('scroll', toggleVisibility);
     }, []);
-
-    const scrollToTop = () => {
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth',
-        });
-    };
 
     return (
         <AnimatePresence>
@@ -34,7 +28,7 @@ const ScrollToTop = () => {
                         <motion.button
                             type="button"
                             aria-label="Scroll to top"
-                            onClick={scrollToTop}
+                            onClick={scrollToTopSmooth}
                             initial={{ scale: 0, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0, opacity: 0 }}

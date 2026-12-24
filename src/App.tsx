@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation, useNavigationType } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 
 import { TerminalProvider } from './context/TerminalContext';
 import { AudioProvider }    from './context/AudioContext';
-import { scrollToSection }  from './utils/scrollToSection';
+import { followHistory, scrollToSection, scrollToTopImmediate }  from './utils/scrollToSection';
 import { useIdleReady } from './hooks/useIdleReady';
 
 import Analytics      from './components/Analytics';
@@ -15,6 +15,7 @@ import Preloader      from './components/Preloader';
 import MobileBottomNav from './components/MobileBottomNav';
 import PageTransition from './components/PageTransition';
 import Seo            from './components/Seo';
+import ErrorBoundary  from './components/ErrorBoundary';
 
 // Lazy-loaded UI overlays — deferred so the initial bundle stays lean
 const Terminal       = React.lazy(() => import('./components/Terminal'));
@@ -29,8 +30,10 @@ const PWAPrompt      = React.lazy(() => import('./components/PWAPrompt'));
 const AudioVisualizer = React.lazy(() => import('./components/AudioVisualizer'));
 const Footer         = React.lazy(() => import('./components/Footer'));
 
-// Lazy-loaded pages
-const Home        = React.lazy(() => import('./pages/Home'));
+// Lazy-loaded pages. The homepage starts downloading right away when it is the one being opened.
+const loadHome    = () => import('./pages/Home');
+if (window.location.pathname === '/') loadHome().catch(() => { /* React.lazy asks again and reports it */ });
+const Home        = React.lazy(loadHome);
 const BlogPage    = React.lazy(() => import('./pages/BlogPage'));
 const BlogPostPage = React.lazy(() => import('./pages/BlogPostPage'));
 const AdminPage   = React.lazy(() => import('./pages/Admin'));
@@ -40,6 +43,13 @@ const CaseStudy   = React.lazy(() => import('./pages/CaseStudy'));
 
 // ---------------------------------------------------------------------------
 
+const PageFailed = () => (
+  <div className="min-h-screen flex flex-col items-center justify-center gap-6 px-6 text-center text-white">
+    <p className="text-lg text-gray-300">This page didn't load.</p>
+    <button type="button" onClick={() => window.location.reload()} className="rounded-full bg-white px-6 py-3 font-medium text-black">Reload page</button>
+  </div>
+);
+
 function App() {
   const [isLoading,   setIsLoading]   = useState(true);
   // Decorative / secondary UI waits until the browser is idle after load.
@@ -48,6 +58,7 @@ function App() {
   const [isChatOpen,  setIsChatOpen]  = useState(false);
 
   const location = useLocation();
+  const navigation = useNavigationType();
 
   /**
    * Scroll to a hash section whenever the route changes.
@@ -60,14 +71,23 @@ function App() {
     prevPathname.current = location.pathname;
     // New page: PageTransition scrolls on mount, while its curtain still
     // covers the screen, so the old page never visibly jumps.
-    if (pathChanged) return;
+    if (pathChanged || navigation === 'POP') return; // POP: see below
     if (location.hash === '#main-content') return; // skip link: native focus jump
     if (location.hash) {
       scrollToSection(location.hash);
     } else {
-      window.scrollTo(0, 0);
+      scrollToTopImmediate();
     }
-  }, [location]);
+  }, [location, navigation]);
+
+  // Back and Forward within a page. The router can't tell: scrollToSection adds its entries without it.
+  React.useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      if (window.location.pathname === prevPathname.current) followHistory(e.state);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -91,12 +111,14 @@ function App() {
 
             {/* Visual overlays loaded after preloader exits */}
             {ready && (
+              <ErrorBoundary>
               <React.Suspense fallback={null}>
                 <Spotlight />
                 <ScrollProgress />
                 <CustomCursor />
                 <AudioVisualizer />
               </React.Suspense>
+              </ErrorBoundary>
             )}
 
             <React.Fragment>
@@ -107,12 +129,15 @@ function App() {
                 <Header />
 
                 {ready && (
+                  <ErrorBoundary>
                   <React.Suspense fallback={null}>
                     <CommandPalette />
                   </React.Suspense>
+                  </ErrorBoundary>
                 )}
 
                 <div id="main-content" tabIndex={-1} className="outline-none">
+                <ErrorBoundary resetKey={location.pathname} reload fallback={<PageFailed />}>
                 <AnimatePresence mode="wait">
                   <React.Suspense fallback={null}>
                     <Routes location={location} key={location.pathname}>
@@ -126,24 +151,29 @@ function App() {
                     </Routes>
                   </React.Suspense>
                 </AnimatePresence>
+                </ErrorBoundary>
                 </div>
               </div>
 
               {/* Fixed footer — rendered behind the main content layer */}
               {ready && (
+                <ErrorBoundary>
                 <React.Suspense fallback={null}>
                   <Footer />
                 </React.Suspense>
+                </ErrorBoundary>
               )}
 
               {/* Floating UI — chatbot, terminal, scroll-to-top */}
               {ready && (
+                <ErrorBoundary>
                 <React.Suspense fallback={null}>
                   <Chatbot isOpen={isChatOpen} setIsOpen={setIsChatOpen} />
                   <Terminal />
                   <AgentDock isChatOpen={isChatOpen} setIsChatOpen={setIsChatOpen} />
                   <ScrollToTop />
                 </React.Suspense>
+                </ErrorBoundary>
               )}
 
               {/* Mobile bottom navigation bar */}
@@ -151,9 +181,11 @@ function App() {
 
               {/* PWA install prompt + offline toast */}
               {ready && (
+                <ErrorBoundary>
                 <React.Suspense fallback={null}>
                   <PWAPrompt />
                 </React.Suspense>
+                </ErrorBoundary>
               )}
             </React.Fragment>
           </SmoothScroll>

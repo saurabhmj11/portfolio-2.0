@@ -1,10 +1,13 @@
 import React, { useRef, useEffect, useLayoutEffect } from 'react';
 import gsap from 'gsap';
 import { usePresence } from 'framer-motion';
-import { useLocation } from 'react-router-dom';
-import { scrollToSection, scrollToTopImmediate } from '../utils/scrollToSection';
+import { useLocation, useNavigationType } from 'react-router-dom';
+import { restoreScroll, scrollToSection, scrollToTopImmediate } from '../utils/scrollToSection';
 
 const COLUMNS = 6;
+
+/** How far down each visited page was, by history entry, for the Back and Forward buttons. */
+const positions = new Map<string, number>();
 
 interface PageTransitionProps {
     children: React.ReactNode;
@@ -16,17 +19,29 @@ const PageTransition = ({ children, label = '' }: PageTransitionProps) => {
     const [isPresent, safeToRemove] = usePresence();
     const location = useLocation();
     const initialHash = useRef(location.hash);
+    const navigation = useNavigationType();
+    // With the path: entries made by plain #links all share the key 'default'.
+    const place = `${location.pathname}|${location.key}`;
+    const returning = useRef(navigation === 'POP' ? positions.get(place) : undefined);
+    const entry = useRef(place);
+    entry.current = place;
 
     // Reset scroll on mount, before the first paint, while the curtain
     // columns (full height until the enter tween opens them) cover the
     // screen, so the jump to the top / hash target is never visible.
     useLayoutEffect(() => {
         const hash = initialHash.current;
-        if (hash && hash !== '#main-content') {
+        if (returning.current !== undefined) {
+            scrollToTopImmediate();
+            if (returning.current > 0) restoreScroll(returning.current);
+        } else if (hash && hash !== '#main-content') {
             scrollToSection(hash);
         } else {
             scrollToTopImmediate();
         }
+        const remember = () => { positions.set(entry.current, window.scrollY); };
+        window.addEventListener('scroll', remember, { passive: true });
+        return () => window.removeEventListener('scroll', remember);
     }, []);
 
     useEffect(() => {

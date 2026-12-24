@@ -21,15 +21,18 @@ const BASE_HUE = 280; // purple
 const HOVER_HUE = 320; // pink on hover
 
 // ── Particle Trail Canvas ─────────────────────────────────────────────────
-const useParticleTrail = (isHovering: boolean) => {
+const useParticleTrail = (isHovering: boolean, enabled: boolean) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particlesRef = useRef<Particle[]>([]);
   const mouseRef = useRef({ x: -200, y: -200 });
   const rafRef = useRef<number>(0);
   const frameRef = useRef(0);
+  // A ref, so that hovering something doesn't rebuild the canvas.
+  const hoverRef = useRef(isHovering);
+  hoverRef.current = isHovering;
 
   const spawnParticle = useCallback((x: number, y: number) => {
-    const hue = isHovering ? HOVER_HUE : BASE_HUE;
+    const hue = hoverRef.current ? HOVER_HUE : BASE_HUE;
     const angle = Math.random() * Math.PI * 2;
     const speed = 0.3 + Math.random() * 0.6;
     particlesRef.current.push({
@@ -44,9 +47,10 @@ const useParticleTrail = (isHovering: boolean) => {
     if (particlesRef.current.length > TRAIL_LENGTH) {
       particlesRef.current.shift();
     }
-  }, [isHovering]);
+  }, []);
 
   useEffect(() => {
+    if (!enabled) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d', { willReadFrequently: false });
@@ -61,6 +65,7 @@ const useParticleTrail = (isHovering: boolean) => {
 
     const onMove = (e: MouseEvent) => {
       mouseRef.current = { x: e.clientX, y: e.clientY };
+      if (!rafRef.current) rafRef.current = requestAnimationFrame(animate);
     };
     window.addEventListener('mousemove', onMove, { passive: true });
 
@@ -106,14 +111,14 @@ const useParticleTrail = (isHovering: boolean) => {
       rafRef.current = requestAnimationFrame(animate);
     };
 
-    rafRef.current = requestAnimationFrame(animate);
-
+    // Starts with the first mouse move.
     return () => {
       cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', onMove);
     };
-  }, [spawnParticle]);
+  }, [spawnParticle, enabled]);
 
   return canvasRef;
 };
@@ -128,7 +133,7 @@ const CustomCursor = () => {
 
   const [cursorState, setCursorState] = useState<CursorState>('default');
   const isHovering = cursorState !== 'default';
-  const canvasRef = useParticleTrail(isHovering);
+  const canvasRef = useParticleTrail(isHovering, !isTouchDevice);
 
   const cursorRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);

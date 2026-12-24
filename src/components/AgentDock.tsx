@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Home, MessageSquare, User } from 'lucide-react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import useHaptic from '../hooks/useHaptic';
 import { soundManager } from '../utils/SoundManager';
-import { scrollToSection } from '../utils/scrollToSection';
+import { scrollToSection, scrollToTopSmooth } from '../utils/scrollToSection';
 
 interface AgentDockProps {
     setIsChatOpen: (v: boolean) => void;
@@ -12,6 +13,8 @@ interface AgentDockProps {
 
 const AgentDock: React.FC<AgentDockProps> = ({ setIsChatOpen, isChatOpen }) => {
     const { trigger: haptic } = useHaptic();
+    const onHome = useLocation().pathname === '/';
+    const navigate = useNavigate();
 
     // ── Scroll-speed stretch ──────────────────────────────────────────────────
     const lastScrollY = useRef(0);
@@ -39,10 +42,9 @@ const AgentDock: React.FC<AgentDockProps> = ({ setIsChatOpen, isChatOpen }) => {
         return () => window.removeEventListener('scroll', onScroll);
     }, [scrollVelocity]);
 
-    const scrollToTop = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); };
-    const scrollToContact = () => {
-        scrollToSection('#contact');
-    };
+    const goHome = () => (onHome ? scrollToTopSmooth() : navigate('/'));
+    // Other pages have no contact section.
+    const goToContact = () => (onHome ? scrollToSection('#contact') : navigate('/#contact'));
     const toggleChat = () => {
         setIsChatOpen(!isChatOpen);
         soundManager.playClick();
@@ -57,7 +59,7 @@ const AgentDock: React.FC<AgentDockProps> = ({ setIsChatOpen, isChatOpen }) => {
             style={{ scaleX, scaleY }}
             className="fixed bottom-[calc(92px+env(safe-area-inset-bottom))] left-1/2 z-50 flex items-center gap-1 px-2 py-2 bg-black/85 backdrop-blur-xl border border-white/12 rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.5)] md:hidden origin-center"
         >
-            <DockItem icon={<Home size={19} />} label="Home" onClick={scrollToTop} />
+            <DockItem icon={<Home size={19} />} label="Home" onClick={goHome} />
 
             <div className="w-px h-5 bg-white/10" />
 
@@ -68,7 +70,7 @@ const AgentDock: React.FC<AgentDockProps> = ({ setIsChatOpen, isChatOpen }) => {
                 isActive={isChatOpen}
             />
 
-            <DockItem icon={<User size={19} />} label="Contact" onClick={scrollToContact} />
+            <DockItem icon={<User size={19} />} label="Contact" onClick={goToContact} />
         </motion.div>
     );
 };

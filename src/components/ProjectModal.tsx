@@ -9,6 +9,7 @@ import OptimizedImage from './OptimizedImage';
 import TypedText from './TypedText';
 import type { Project } from '../data/projectsData';
 import { parseMetric } from '../utils/metrics';
+import { lockScroll } from '../utils/scrollToSection';
 import { fitTitle } from '../utils/fitTitle';
 
 interface ProjectModalProps {
@@ -40,14 +41,36 @@ const ProjectModal = ({ project, onClose, fromCard = false, onOpened, onImageRea
     useEffect(() => {
         if (!project) return;
         const lastActive = document.activeElement as HTMLElement | null;
-        document.body.style.overflow = 'hidden';
+        const unlock = lockScroll();
         requestAnimationFrame(() => modalRef.current?.focus());
-        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') onClose();
+            if (e.key !== 'Tab' || !modalRef.current) return;
+            // Tab goes round inside the pop-up, never to the page behind it.
+            const stops = [...modalRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex="0"]')]
+                .filter(el => el.getClientRects().length > 0);
+            const at = stops.indexOf(document.activeElement as HTMLElement);
+            const edge = e.shiftKey ? 0 : stops.length - 1;
+            if (!stops.length || (at !== -1 && at !== edge)) return;
+            e.preventDefault();
+            stops[e.shiftKey ? stops.length - 1 : 0].focus();
+        };
         window.addEventListener('keydown', onKey);
+
+        // On touch screens the system Back gesture closes the pop-up, not the page.
+        let watcher: { onclose: (() => void) | null; destroy(): void } | null = null;
+        const Watcher = (window as unknown as { CloseWatcher?: new () => NonNullable<typeof watcher> }).CloseWatcher;
+        if (Watcher && window.matchMedia('(pointer: coarse)').matches) {
+            try {
+                watcher = new Watcher();
+                watcher.onclose = onClose;
+            } catch { /* the close button is always there */ }
+        }
         return () => {
             window.removeEventListener('keydown', onKey);
-            document.body.style.overflow = '';
-            lastActive?.focus();
+            watcher?.destroy();
+            unlock();
+            lastActive?.focus({ preventScroll: true });
         };
     }, [project, onClose]);
 

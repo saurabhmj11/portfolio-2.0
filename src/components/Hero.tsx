@@ -9,6 +9,7 @@ import TextReveal from './TextReveal';
 import Magnetic from './Magnetic';
 import { ArrowDown, Github, FileText } from 'lucide-react';
 import HackerText from './HackerText';
+import ErrorBoundary from './ErrorBoundary';
 import HeroLaunch from './HeroLaunch';
 import useIsMobile from '../hooks/useIsMobile';
 import { prefersReducedMotion, useIdleReady } from '../hooks/useIdleReady';
@@ -155,9 +156,11 @@ const Hero = () => {
             {/* 3D Components — Desktop only, behind text (z-20), text is z-40 */}
             {!isMobile && idle && coreMounted && !prefersReducedMotion() ? (
                 <div className="absolute inset-0 z-[3] pointer-events-auto mix-blend-screen overflow-hidden">
-                    <Suspense fallback={null}>
-                        <InteractiveCore />
-                    </Suspense>
+                    <ErrorBoundary fallback={<div className="absolute inset-0 mobile-mesh-bg pointer-events-none" />}>
+                        <Suspense fallback={null}>
+                            <InteractiveCore />
+                        </Suspense>
+                    </ErrorBoundary>
                 </div>
             ) : (
                 <div className="absolute inset-0 z-[1] mobile-mesh-bg pointer-events-none" />

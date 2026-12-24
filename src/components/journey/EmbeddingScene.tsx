@@ -266,6 +266,8 @@ function CameraRig({ space, progress }: { space: EmbeddingSpace; progress: Scene
     const camera = useThree(s => s.camera);
     const pointer = useRef({ x: 0, y: 0 });
     const look = useRef(new THREE.Vector3());
+    // Own time: the scene's clock restarts whenever drawing pauses, which would swing the camera.
+    const time = useRef(0);
 
     const focusPoint = useMemo(() => {
         const ret = space.projects.filter(p => p.retrieved);
@@ -295,10 +297,11 @@ function CameraRig({ space, progress }: { space: EmbeddingSpace; progress: Scene
         return () => window.removeEventListener('pointermove', onMove);
     }, []);
 
-    useFrame(({ clock, size }, dt) => {
+    useFrame(({ size }, dt) => {
         const p = progress.current;
         const s = stages(p);
-        const t = clock.elapsedTime;
+        time.current += Math.min(dt, 0.05);
+        const t = time.current;
 
         // Idle: slow orbit around the whole space.
         const a = t * 0.04;
@@ -338,6 +341,27 @@ function CameraRig({ space, progress }: { space: EmbeddingSpace; progress: Scene
     return null;
 }
 
+/** Draws one frame while still off screen, so the shaders are ready before the visitor arrives. */
+function WarmUp({ active }: { active: boolean }) {
+    const advance = useThree(s => s.advance);
+    const done = useRef(false);
+    useEffect(() => {
+        if (active) done.current = true;
+        if (done.current) return;
+        const run = () => {
+            done.current = true;
+            advance(0, false);
+        };
+        if (typeof window.requestIdleCallback !== 'function') {
+            const id = window.setTimeout(run, 200);
+            return () => clearTimeout(id);
+        }
+        const id = window.requestIdleCallback(run, { timeout: 1500 });
+        return () => window.cancelIdleCallback(id);
+    }, [active, advance]);
+    return null;
+}
+
 export default function EmbeddingScene({ progress, active, onSelect }: { progress: SceneProgress; active: boolean; onSelect: (id: string) => void }) {
     const space = useMemo(() => buildEmbeddingSpace(), []);
 
@@ -357,6 +381,7 @@ export default function EmbeddingScene({ progress, active, onSelect }: { progres
             <EffectComposer multisampling={0}>
                 <Bloom mipmapBlur intensity={1.1} luminanceThreshold={0.12} luminanceSmoothing={0.35} radius={0.75} />
             </EffectComposer>
+            <WarmUp active={active} />
         </Canvas>
     );
 }

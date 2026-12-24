@@ -386,7 +386,7 @@ const ShockwaveRing = ({ startTime }: { startTime: number }) => {
 
         const duration = 3.5;
 
-        if (elapsed > duration) {
+        if (elapsed < 0 || elapsed > duration) { // below zero: the clock restarted
             groupRef.current.visible = false;
             return;
         }
@@ -489,7 +489,7 @@ const BurstFragment = ({ text, velocity, startTime }: BurstParticle) => {
 
         const elapsed = state.clock.getElapsedTime() - startTime
 
-        if (elapsed > 3) {
+        if (elapsed < 0 || elapsed > 3) {
             orbitRef.current.visible = false
             return
         }
@@ -593,7 +593,7 @@ const ExplosionFlash = ({ startTime }: { startTime: number }) => {
 
         const elapsed = state.clock.getElapsedTime() - startTime
 
-        if (elapsed > 0.4) {
+        if (elapsed < 0 || elapsed > 0.4) {
             ref.current.visible = false
             return
         }

@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import Hero from '../components/Hero';
+import ErrorBoundary from '../components/ErrorBoundary';
 import { MOUNT_ALL_SECTIONS_EVENT } from '../utils/scrollToSection';
 
 // Invisible fallback — each section fades in independently when its chunk is ready.
@@ -82,9 +83,11 @@ const Home = () => {
                 <Hero />
 
                 {SECTIONS.slice(0, mounted).map((Section, i) => (
-                    <Suspense key={i} fallback={<SilentFallback />}>
-                        <Section />
-                    </Suspense>
+                    <ErrorBoundary key={i}>
+                        <Suspense fallback={<SilentFallback />}>
+                            <Section />
+                        </Suspense>
+                    </ErrorBoundary>
                 ))}
             </div>
         </main>

@@ -111,7 +111,7 @@ const Blog = () => {
                             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                             onMouseEnter={() => setHoveredIndex(0)}
                             onMouseLeave={() => setHoveredIndex(null)}
-                            className={`group md:col-span-7 relative border border-white/8 bg-white/[0.02] overflow-hidden min-h-[380px] flex flex-col justify-between p-8 md:p-10 transition-all duration-500 ${hoveredIndex !== null && hoveredIndex !== 0 ? 'opacity-40' : 'opacity-100'}`}
+                            className={`group md:col-span-7 relative border border-white/8 bg-white/[0.02] overflow-hidden min-h-[380px] flex flex-col justify-between p-8 md:p-10 ${hoveredIndex !== null && hoveredIndex !== 0 ? 'opacity-40' : 'opacity-100'}`}
                         >
                             {/* Active border */}
                             <motion.div className="absolute inset-0 border border-white/20 pointer-events-none" animate={{ opacity: hoveredIndex === 0 ? 1 : 0 }} />
@@ -163,7 +163,7 @@ const Blog = () => {
                                 transition={{ duration: 0.7, delay: (i + 1) * 0.1, ease: [0.22, 1, 0.36, 1] }}
                                 onMouseEnter={() => setHoveredIndex(i + 1)}
                                 onMouseLeave={() => setHoveredIndex(null)}
-                                className={`group relative border border-white/8 bg-white/[0.02] overflow-hidden flex flex-col justify-between p-7 min-h-[175px] transition-all duration-500 ${hoveredIndex !== null && hoveredIndex !== i + 1 ? 'opacity-40' : 'opacity-100'}`}
+                                className={`group relative border border-white/8 bg-white/[0.02] overflow-hidden flex flex-col justify-between p-7 min-h-[175px] ${hoveredIndex !== null && hoveredIndex !== i + 1 ? 'opacity-40' : 'opacity-100'}`}
                             >
                                 {/* Active border */}
                                 <motion.div className="absolute inset-0 border border-white/20 pointer-events-none" animate={{ opacity: hoveredIndex === i + 1 ? 1 : 0 }} />

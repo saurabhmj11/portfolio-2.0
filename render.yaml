@@ -16,6 +16,9 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
+      # Signs admin sessions. Without it, everyone is signed out on each restart.
+      - key: AUTH_SECRET
+        generateValue: true
       - key: EMAIL_USER
         sync: false
       - key: EMAIL_PASS

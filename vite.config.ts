@@ -26,7 +26,8 @@ export default defineConfig({
       workbox: {
         // public/plugins/ is a dev-only tool; don't precache it for visitors.
         globIgnores: ['**/plugins/**'],
-        navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/],
+        // Real files (the résumé PDF, robots.txt) and the API must not be answered with the app.
+        navigateFallbackDenylist: [/^\/api\//, /\/[^/?]+\.[^/]+$/],
         // Cache Google Fonts
         runtimeCaching: [
           {

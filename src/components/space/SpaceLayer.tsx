@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { starTile } from '../../utils/starTile';
+import { mountStars } from './starField';
 import { mulberry32 } from '../../utils/random';
 import { phaseName } from '../../utils/sky';
 import { animate, reachOf, skyNow, type Globe, type Rocks, type WorldName } from './planetRenderer';
@@ -13,9 +14,6 @@ import blue from '../../assets/space/blue.webp';
 const PLANETS: Record<WorldName, string> = { ice, ringed, rust, moon, blue };
 
 const STARS = `${starTile(613, 46, 3, 1.5)}, ${starTile(421, 40, 8, 0.8)}`;
-
-/** Hot blue, white and cool orange stars. */
-const STAR_TINTS = ['#ffffff', '#ffffff', '#bfd4ff', '#9dbdff', '#ffd9ae'];
 
 interface SpaceLayerProps {
     /** Changes which part of the sky shows, so neighbouring sections differ. */
@@ -35,17 +33,13 @@ interface SpaceLayerProps {
 const SpaceLayer = ({ seed, stars = 0.8, children }: SpaceLayerProps) => {
     const ref = useRef<HTMLDivElement>(null);
     const near = useInView(ref, { margin: '100px' });
-    const [count, setCount] = useState(10);
-    const rnd = mulberry32(seed);
+    const sky = useRef<HTMLDivElement>(null);
+    const reduced = useReducedMotion();
+    const rnd = mulberry32(seed + 100);
 
-    // As many blinking stars as the section has room for.
     useEffect(() => {
-        const layer = ref.current;
-        if (!layer || typeof ResizeObserver === 'undefined') return;
-        const sizes = new ResizeObserver(() => setCount(Math.round(Math.min(56, Math.max(10, layer.offsetWidth * layer.offsetHeight / 48000)))));
-        sizes.observe(layer);
-        return () => sizes.disconnect();
-    }, []);
+        if (sky.current && typeof ResizeObserver !== 'undefined') return mountStars(sky.current, seed, !!reduced);
+    }, [seed, reduced]);
 
     return (
         <div ref={ref} aria-hidden="true" data-near={near} className="space-layer absolute inset-0 -z-10 overflow-hidden pointer-events-none">
@@ -53,23 +47,7 @@ const SpaceLayer = ({ seed, stars = 0.8, children }: SpaceLayerProps) => {
                 className="absolute inset-0"
                 style={{ backgroundImage: STARS, backgroundPosition: `${seed * 97}px ${seed * 61}px, ${seed * 53}px ${seed * 139}px`, opacity: stars }}
             />
-            <div style={{ opacity: Math.min(1, stars + 0.15) }}>
-                {Array.from({ length: count }, (_, i) => {
-                    const kind = i % 9 === 4 ? 'space-star-flare' : i % 3 === 0 ? 'space-star-flicker' : '';
-                    const [x, y, wait, size, pace, tint] = Array.from({ length: 6 }, rnd);
-                    return (
-                        <span
-                            key={i}
-                            className={`space-star ${kind}`}
-                            style={{
-                                left: `${(2 + x * 96).toFixed(1)}%`, top: `${(1 + y * 98).toFixed(2)}%`, scale: (0.55 + size * 0.75).toFixed(2),
-                                color: STAR_TINTS[Math.floor(tint * STAR_TINTS.length)],
-                                animationDuration: `${(2.4 + pace * 4.5).toFixed(1)}s`, animationDelay: `${(-wait * 7).toFixed(1)}s`,
-                            }}
-                        />
-                    );
-                })}
-            </div>
+            <div ref={sky} className="absolute inset-0" style={{ opacity: Math.min(1, stars + 0.15) }} />
             <span className="space-shooting" style={{ left: `${(35 + rnd() * 55).toFixed(0)}%`, top: `${(4 + rnd() * 40).toFixed(0)}%`, animationDelay: `${(3 + rnd() * 7).toFixed(1)}s` }} />
             {children}
         </div>

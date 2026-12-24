@@ -159,14 +159,14 @@ const Chatbot: React.FC<ChatbotProps> = ({ isOpen, setIsOpen }) => {
                         </div>
 
                         {/* Messages */}
-                        <div className="h-[300px] overflow-y-auto p-4 space-y-4" data-lenis-prevent>
+                        <div className="h-[300px] max-h-[max(120px,calc(100dvh-320px-env(safe-area-inset-bottom)))] md:max-h-none overflow-y-auto p-4 space-y-4" data-lenis-prevent>
                             {messages.map((msg) => (
                                 <div
                                     key={msg.id}
                                     className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
                                 >
                                     <div
-                                        className={`max-w-[80%] p-3 rounded-2xl text-sm ${msg.sender === 'user'
+                                        className={`max-w-[80%] p-3 rounded-2xl text-sm whitespace-pre-line break-words ${msg.sender === 'user'
                                             ? 'bg-white text-black rounded-tr-none'
                                             : 'bg-white/10 text-gray-200 rounded-tl-none'
                                             }`}

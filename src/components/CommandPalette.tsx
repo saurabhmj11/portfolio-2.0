@@ -66,7 +66,8 @@ const CommandPalette = () => {
     const handleKeyDown = useCallback((e: KeyboardEvent) => {
         if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
             e.preventDefault();
-            setIsOpen(prev => !prev);
+            // It would open unseen behind the project pop-up.
+            if (!document.querySelector('[role="dialog"][aria-modal="true"]')) setIsOpen(prev => !prev);
         }
         if (e.key === 'Escape') setIsOpen(false);
 
